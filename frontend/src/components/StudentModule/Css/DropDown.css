@@ -1,6 +1,5 @@
-
 .dropdown-container {
-    width: auto;
+    width: 100%;
     margin: 0 auto;
     padding: 15px;
     border: 2px solid #ddd;
@@ -9,15 +8,18 @@
     background-color: #f9f9f9;
     text-align: center;
     margin-top: 3px;
-    display: flex; /* Use flexbox */
-    align-items: center; /* Center items vertically */
-    justify-content: space-between; /* Space items evenly */
+    display: flex;
+    flex-wrap: wrap;   
+    gap: 10px;         
+    justify-content: space-between;
 }
 
+/* Select fields */
 .dropdown-container select {
-    flex: 1; /* Allow the select to grow */
+    flex: 1;
+    min-width: 200px;   
+    width: 100%;       
     padding: 10px;
-    margin-right: 10px; /* Space between select and button */
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 16px;
@@ -26,9 +28,10 @@
     transition: all 0.3s ease;
 }
 
+/* Submit button */
 .dropdown-container button {
-    flex-shrink: 0; /* Prevent button from shrinking */
-    padding: 10px;
+    flex-shrink: 0;
+    padding: 10px 15px;
     border: 2px solid #ddd;
     border-radius: 10px;
     background-color: #f9f9f9;
@@ -38,4 +41,19 @@
     transition: all 0.3s ease;
     text-align: center;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;      
+}
+
+@media (min-width: 1000px) {
+    .dropdown-container {
+        flex-wrap: nowrap;
+    }
+
+    .dropdown-container select {
+        width: auto;
+    }
+
+    .dropdown-container button {
+        width: auto;
+    }
 }
