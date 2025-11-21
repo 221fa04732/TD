@@ -83,26 +83,26 @@ const Home = () => {
         <div className="link-grid">
          
           <LinkItem
-            to="http://192.168.68.12:9080"
+            to="http://172.16.63.7:9080"
             imgSrc="/image/cdot_logo.png"
             imgAlt="CDOT Logo"
             text="Live Content from server 1"
           />
           <LinkItem
-            to="http://192.168.68.11:9080"
+            to="http://172.16.63.9:9080"
             imgSrc="/image/cdot_logo.png"
             imgAlt="CDOT Logo"
             text="Live Content from server 2"
           />
           <LinkItem
-            to="http://192.168.68.10:9080"
+            to="http://172.16.63.9:9080"
             imgSrc="/image/cdot_logo.png"
             imgAlt="CDOT Logo"
             text="Live Content from server 3"
           />
-          <LinkItem to="/studentindex/mann-ki-baat" text="Mann ki Baat" />
+          <LinkItem to="http://192.168.10.202/studentindex/mann-ki-baat" text="Mann ki Baat" />
            <LinkItem
-            to="#"
+            to="http://192.168.10.230"
             imgSrc="/image/vinsat.png"
             imgAlt="Logo"
             text="V-INSAT"
