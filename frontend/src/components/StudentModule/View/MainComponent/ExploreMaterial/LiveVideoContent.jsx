@@ -49,7 +49,7 @@ const LiveVideoContent = ({ subtopic, topicId }) => {
 
   return (
     <div>
-      <a href="http://192.168.68.10:9080">
+      <a href="http://172.16.63.7:9080">
         <img src="/image/cdot_logo.png" alt="Live Logo" style={{ width: "80px", height: "80px" }} />
       </a>
       <p>
