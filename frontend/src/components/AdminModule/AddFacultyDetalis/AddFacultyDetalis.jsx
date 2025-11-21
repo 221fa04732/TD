@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./AddFacultyDetails.css";
+import ShowFaculty from "./ShowFaculty";
 
 const AddFacultyDetails = () => {
   const [name, setName] = useState("");
@@ -54,6 +55,7 @@ const AddFacultyDetails = () => {
         <button type="submit" className="upload-button">Upload</button>
       </form>
       {submitted && <p className="message">{message}</p>}
+      <ShowFaculty />
     </div>
   );
 };
