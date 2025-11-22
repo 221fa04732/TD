@@ -164,10 +164,6 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
           {colortext(item.description || "No Description Available")}
         </p>
 
-        {/* Pass title and level here */}
-        <MainBot subject={subjectName} subTopicName={subTopicName} level={level} /> 
-
-
           {/* rating graph component */}
         <p>
           Rating:{" "}
@@ -213,12 +209,10 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
               ) : (
                 <p  style={{ width: '250px' }}>No Basic Level Content Available</p>
               )}
-              <AttempTest 
-                  subtopic={id} 
-                  topicId={topicId} 
-                  subject={subject} 
-                  username={username.username} 
-                />
+
+              <MainBot subject={subjectName} subTopicName={subTopicName} level={'Basic'} /> 
+
+              
                           
             </td>
             <td style={{ width: '16%' }}>
@@ -227,6 +221,9 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
               ) : (
                 <p  style={{ width: '250px' }}>No Medium Level Content Available</p>
               )}
+
+              <MainBot subject={subjectName} subTopicName={subTopicName} level={'Medium'} /> 
+
             </td>
             <td style={{ width: '16%' }}>
               {levels.advanced && levels.advanced.length > 0 ? (
@@ -234,6 +231,9 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
               ) : (
                 <p style={{ width: '250px' }}>No Advanced Level Content Available</p>
               )}
+
+              <MainBot subject={subjectName} subTopicName={subTopicName} level={'Advanced'} /> 
+
             </td>
             <td style={{ width: '16%' }}>
               <NptelContent subtopic={id} />
@@ -245,6 +245,7 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
             </td>
           </tr>
         </tbody>
+        <AttempTest subtopic={id} topicId={topicId} subject={subject} username={username.username} />
       </table>
     </div>
   </div>
