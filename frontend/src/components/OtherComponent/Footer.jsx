@@ -43,10 +43,8 @@ const Footer = () => {
 
   return (
     <footer className="bg-gray-900 text-white">
-      {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 pt-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Brand Section */}
           <div className="lg:col-span-1">
             <div className="flex items-center mb-4">
               <h3 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
@@ -92,38 +90,35 @@ const Footer = () => {
             </div>
           ))}
         </div>
-
-        {/* Newsletter Section */}
-        <div className="mt-12 pt-8 border-t border-gray-800">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="mb-4 md:mb-0">
-              <h4 className="text-lg font-semibold mb-2">Stay Updated</h4>
-              <p className="text-gray-400 text-sm">
-                Subscribe to our newsletter for the latest updates and news.
-              </p>
-            </div>
-            <div className="flex w-full md:w-auto">
+      {/* Newsletter Section */}
+      <div className="py-6 mt-12 border-t border-gray-800">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center">
+            <h4 className="text-xl font-bold text-white mb-3">Join Our Newsletter</h4>
+            <p className="text-gray-300 mb-6">
+              Stay updated with our latest news and exclusive offers
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white w-full md:w-64"
+                className="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white"
               />
-              <button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-2 rounded-r-lg font-medium transition-all duration-300 transform hover:scale-105">
+              <button className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-2 rounded-lg font-medium">
                 Subscribe
               </button>
             </div>
           </div>
         </div>
       </div>
-
       {/* Bottom Bar */}
       <div className="border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row justify-between items-center">
+        <div className="max-w-7xl mx-auto p-6">
+          <div className="flex justify-between items-center">
             <p className="text-gray-400 text-sm text-center md:text-left">
               &copy; 2025 Vignan University. All rights reserved.
             </p>
-            <div className="flex items-center space-x-6 mt-4 md:mt-0">
+            <div className="flex items-center space-x-6">
               <span className="text-gray-400 text-sm">Follow us:</span>
               <div className="flex space-x-4">
                 {socialLinks.map((social, index) => (
@@ -141,6 +136,7 @@ const Footer = () => {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );
