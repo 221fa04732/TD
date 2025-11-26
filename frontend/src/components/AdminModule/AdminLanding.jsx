@@ -1,0 +1,199 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Loader from '../OtherComponent/Loader';
+import ErrorPage from '../OtherComponent/Error';
+import axios from 'axios'
+import { 
+  faUsers, 
+  faUser,
+  faBook,
+  faGraduationCap,
+  faUniversity,
+  faCalendarAlt,
+  faVideo,
+  faCog
+} from '@fortawesome/free-solid-svg-icons';
+
+const AdminDashboard = () => {
+  const [data, setAdminData] = useState(null)
+  const [loader, setLoader] = useState(true)
+  const [error, setError] = useState(false)
+
+  const location = useLocation();
+  const currentPath = location.pathname.endsWith('/') 
+    ? location.pathname.slice(0, -1) 
+    : location.pathname;
+
+  const getBasePath = (pathname) => {
+    if (pathname.startsWith('/studentindex')) return '/studentindex';
+    if (pathname.startsWith('/facultyindex')) return '/facultyindex';
+    if (pathname.startsWith('/adminindex')) return '/adminindex';
+    return '';
+  };
+
+  const basePath = getBasePath(currentPath);
+
+  const fetchData = async() => {
+    setLoader(true)
+    setError(false)
+    try {
+        const res = await axios.get('http://localhost:5000/api/admin/admin-dashboard')
+        setAdminData(res.data)
+    }
+    catch(e) {
+        setError(true)
+    }
+    finally {
+        setLoader(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchData();
+  }, [])
+
+  if(loader || !data) {
+    return <Loader />
+  }
+
+  if(error) {
+    return <ErrorPage />
+  }
+
+  const stats = [
+    { 
+      title: 'Total Faculty Members', 
+      value: data.faculty[0][0]['COUNT(*)'],
+      icon: faUsers, 
+      color: 'bg-purple-500',
+    },
+    { 
+      title: 'Total Students Joined', 
+      value: data.users[0][0]['COUNT(*)'],
+      icon: faGraduationCap, 
+      color: 'bg-orange-500',
+    },
+    { 
+      title: 'Total Branches', 
+      value: data.branch[0][0]['COUNT(*)'],
+      icon: faUniversity, 
+      color: 'bg-blue-500',
+    },
+    { 
+      title: 'Total Courses', 
+      value: data.courses[0][0]['COUNT(*)'],
+      icon: faBook, 
+      color: 'bg-green-500',
+    },
+    { 
+      title: 'Total Subjects Offered', 
+      value: data.subjects[0][0]['COUNT(*)'],
+      icon: faBook, 
+      color: 'bg-red-500',
+    },
+    { 
+      title: 'Total NPTEL Videos', 
+      value: data.nptel_videos[0][0]['COUNT(*)'], 
+      icon: faVideo, 
+      color: 'bg-indigo-500',
+    },
+    { 
+      title: 'Total CDot Schedules', 
+      value: data.schedule[0][0]['COUNT(*)'],
+      icon: faCalendarAlt, 
+      color: 'bg-teal-500',
+    }
+  ];
+
+  const quickActions = [
+    { 
+      title: 'Manage Programs', 
+      icon: faBook, 
+      color: 'bg-blue-100 text-blue-600',
+      path: `${basePath}/courses`
+    },
+    { 
+      title: 'Manage Disciplines', 
+      icon: faUniversity, 
+      color: 'bg-green-100 text-green-600',
+      path: `${basePath}/branches`
+    },
+    { 
+      title: 'Manage Semesters', 
+      icon: faCalendarAlt, 
+      color: 'bg-purple-100 text-purple-600',
+      path: `${basePath}/semesters`
+    },
+    { 
+      title: 'Manage Courses', 
+      icon: faBook, 
+      color: 'bg-orange-100 text-orange-600',
+      path: `${basePath}/subjects`
+    },
+    { 
+      title: 'Manage Faculty', 
+      icon: faUser, 
+      color: 'bg-red-100 text-red-600',
+      path: `${basePath}/faculty-registration`
+    },
+    { 
+      title: 'Manage Students', 
+      icon: faUsers, 
+      color: 'bg-indigo-100 text-indigo-600',
+      path: `${basePath}/students`
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white shadow-sm">
+        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4 w-full">
+            <div className="text-2xl font-bold text-gray-900 w-full text-center">Admin Dashboard</div>
+          </div>
+        </div>
+      </header>
+      <div className="flex">
+        <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {stats.map((stat, index) => (
+              <div key={index} className="rounded-lg shadow-sm border border-gray-200 p-6 bg-blue-50 hover:bg-white hover:scale-105">
+                <div className="flex items-center justify-between ">
+                  <div>
+                    <p className="text-gray-500 text-sm font-medium">{stat.title}</p>
+                    <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
+                  </div>
+                  <div className={`${stat.color} w-12 h-12 rounded-lg flex items-center justify-center`}>
+                    <FontAwesomeIcon icon={stat.icon} className="text-white w-6 h-6" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="my-16">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+              <div className="grid grid-cols-2 gap-4">
+                {quickActions.map((action, index) => (
+                  <Link
+                    key={index}
+                    to={action.path}
+                    className="flex flex-col items-center justify-center p-4 rounded-lg border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-colors duration-200 no-underline"
+                  >
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${action.color} mb-2`}>
+                      <FontAwesomeIcon icon={action.icon} className="w-5 h-5" />
+                    </div>
+                    <div className="font-medium text-gray-700 text-center">{action.title}</div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;

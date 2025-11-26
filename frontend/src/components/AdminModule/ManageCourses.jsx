@@ -12,6 +12,7 @@ const ManageCourses = () => {
   const [selectedBranchId, setSelectedBranchId] = useState("");
   const [selectedSemesterId, setSelectedSemesterId] = useState("");
   const [subjectName, setSubjectName] = useState("");
+  const [subjectCode, setSubjectCode] = useState('');
   const [editingSubject, setEditingSubject] = useState(null);
 
   const [deleteCourseModalInfo, setDeleteCourseModalInfo] = useState({
@@ -81,10 +82,12 @@ const ManageCourses = () => {
     try {
       await axios.post("http://localhost:5000/api/admin/subjects", {
         subjectName,
+        subjectCode,
         branchId: selectedBranchId,
         semesterId: selectedSemesterId,
       });
       setSubjectName("");
+      setSubjectCode('')
       fetchSubjects();
     } catch {
       alert("Failed to add subject");
@@ -98,10 +101,12 @@ const ManageCourses = () => {
         `http://localhost:5000/api/admin/subjects/${editingSubject.subjectId}`,
         {
           subjectName,
+          subjectCode
         }
       );
       setEditingSubject(null);
       setSubjectName("");
+      setSubjectCode('')
       fetchSubjects();
     } catch {
       alert("Failed to update subject");
@@ -156,7 +161,7 @@ const ManageCourses = () => {
 
   return (
     <div className="container py-4">
-      <h2 className="mb-4">Manage Courses</h2>
+      <h2 className="mb-4 font-bold underline text-blue-600">Manage Courses</h2>
 
       <DeleteConfirmModal
         isOpen={deleteCourseModalInfo.open}
@@ -173,7 +178,7 @@ const ManageCourses = () => {
       />
 
       {/* Course Selection */}
-      <div className="mb-3">
+      <div className="mb-3 flex flex-col items-start">
         <label htmlFor="courseSelect" className="form-label">
           Course:
         </label>
@@ -203,7 +208,7 @@ const ManageCourses = () => {
 
       {/* Branch Selection */}
       {selectedCourseId && (
-        <div className="mb-3">
+        <div className="mb-3 flex flex-col items-start">
           <label htmlFor="branchSelect" className="form-label">
             Discipline:
           </label>
@@ -232,7 +237,7 @@ const ManageCourses = () => {
 
       {/* Semester Selection */}
       {selectedBranchId && (
-        <div className="mb-3">
+        <div className="mb-3 flex flex-col items-start">
           <label htmlFor="semesterSelect" className="form-label">
             Semester:
           </label>
@@ -260,13 +265,20 @@ const ManageCourses = () => {
       {/* Subject Form */}
       {selectedSemesterId && (
         <>
-          <div className="input-group mb-3">
+          <div className="flax flex-col gap-y-10 justify-center item-center w-full bg-blue-200 my-6 py-4 rounded-xl px-4">
             <input
               type="text"
-              className="form-control"
+              className="form-control mb-4"
               placeholder="Course name"
               value={subjectName}
               onChange={(e) => setSubjectName(e.target.value)}
+            />
+            <input 
+              type="text"
+              className="form-control mb-4"
+              placeholder="Course code" 
+              value={subjectCode}
+              onChange={(e)=> setSubjectCode(e.target.value)}
             />
             {editingSubject ? (
               <>
@@ -278,6 +290,7 @@ const ManageCourses = () => {
                   onClick={() => {
                     setEditingSubject(null);
                     setSubjectName("");
+                    setSubjectCode('')
                   }}
                 >
                   Cancel
@@ -291,12 +304,10 @@ const ManageCourses = () => {
           </div>
 
           {/* Subject List */}
-          <ul className="list-group">
-            {subjects.map((s) => (
-              <li
-                key={s.subjectId}
-                className="list-group-item d-flex justify-content-between align-items-center"
-              >
+          <ul className="border p-4 rounded-xl">
+            {subjects.map((s) => (<div key={s.subjectId} className="flex">
+              <li className="min-w-28 flex justify-start items-center border p-2 rounded-l-md">{s.subjectCode}</li>
+              <li className="flex justify-between items-center w-full border p-2 rounded-r-md">
                 <span>{s.subjectName}</span>
                 <div>
                   <button
@@ -304,6 +315,7 @@ const ManageCourses = () => {
                     onClick={() => {
                       setEditingSubject(s);
                       setSubjectName(s.subjectName);
+                      setSubjectCode(s.subjectCode)
                     }}
                   >
                     Edit
@@ -312,7 +324,6 @@ const ManageCourses = () => {
                     className="btn btn-sm btn-outline-danger"
                     onClick={(e) => {
                       e.stopPropagation();
-                      // handleDelete(s.subjectId)
                       setDeleteCourseModalInfo({
                         open: true,
                         courseId: s.subjectId,
@@ -323,6 +334,7 @@ const ManageCourses = () => {
                   </button>
                 </div>
               </li>
+              </div>
             ))}
           </ul>
         </>

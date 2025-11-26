@@ -188,11 +188,11 @@ router.get("/subjects/:semesterId", async (req, res) => {
 
 // Add a subject
 router.post("/subjects", async (req, res) => {
-  const { subjectName, branchId, semesterId } = req.body;
+  const { subjectName, subjectCode, branchId, semesterId } = req.body;
   try {
     await db.query(
-      "INSERT INTO subjects (subjectName, branchId, semesterId) VALUES (?, ?, ?)",
-      [subjectName, branchId, semesterId]
+      "INSERT INTO subjects (subjectName, branchId, semesterId, subjectCode) VALUES (?, ?, ?, ?)",
+      [subjectName, branchId, semesterId, subjectCode]
     );
     res.json({ message: "Subject added successfully" });
   } catch (err) {
@@ -204,8 +204,9 @@ router.post("/subjects", async (req, res) => {
 router.put("/subjects/:id", async (req, res) => {
   const { id } = req.params;
   const { subjectName } = req.body;
+  const { subjectCode } = req.body;
   try {
-    await db.query("UPDATE subjects SET subjectName = ? WHERE subjectId = ?", [subjectName, id]);
+    await db.query("UPDATE subjects SET subjectName = ?, subjectCode= ? WHERE subjectId = ?", [subjectName, subjectCode, id]);
     res.json({ message: "Subject updated successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -232,5 +233,28 @@ router.get("/faculty", async (req, res) => {
     res.status(500).json({ error: err.message });
   } 
   });
+
+router.get("/admin-dashboard", async (req, res) => {
+  try {
+    const branch = await db.query("SELECT COUNT(*) FROM branches")
+    const courses = await db.query("SELECT COUNT(*) FROM courses")
+    const faculty = await db.query("SELECT COUNT(*) FROM faculty")
+    const users = await db.query("SELECT COUNT(*) FROM users")
+    const subjects = await db.query("SELECT COUNT(*) FROM subjects")
+    const nptel_videos = await db.query("SELECT COUNT(*) FROM nptel_videos")
+    const schedule = await db.query("SELECT COUNT(*) FROM schedule")
+    res.json({
+      branch,
+      courses,
+      faculty,
+      users,
+      subjects,
+      nptel_videos,
+      schedule
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  } 
+});
 
 module.exports = router;
