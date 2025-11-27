@@ -121,7 +121,7 @@ const ManageProgram = () => {
     <div className="min-h-scren">
       <div className="mx-auto w-11/12 mt-20 mb-16">
         <div className="bg-white rounded-2xl  border border-slate-200 overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3">
+          <div className="bg-yellow-400/70 px-6 py-3">
             <h2 className="text-2xl font-bold text-white">
               Manage Programs
             </h2>
