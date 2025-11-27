@@ -140,7 +140,7 @@ const ManageProgram = () => {
 
             {/* Program Form */}
             <div className="mb-8 bg-slate-50 rounded-xl p-6 border border-slate-200">
-              <h3 className="text-lg font-semibold text-slate-800 mb-1 ml-2">
+              <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">
                 {editingId ? "Edit Program" : "Add New Program"}
               </h3>
               <div className="flex flex-col gap-4 sm:flex-row">

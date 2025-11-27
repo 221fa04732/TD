@@ -15,6 +15,13 @@ const ManageDiscipline = () => {
     branchId: null,
   });
 
+  useEffect(()=>{
+    window.scrollTo({
+      top : 0,
+      behavior : "smooth"
+    })
+  }, [])
+
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("userState"));
     setUsername(storedUser?.username || "");
@@ -139,9 +146,9 @@ const ManageDiscipline = () => {
 
   return (
     <div className="min-h-scren">
-      <div className="mx-auto w-full mt-4">
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+      <div className="mx-auto w-11/12 mt-20 mb-16 min-h-screen">
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3">
             <h2 className="text-2xl font-bold text-white">
               Manage Disciplines
             </h2>
@@ -160,7 +167,7 @@ const ManageDiscipline = () => {
 
             {/* Program Selection */}
             <div className="mb-8">
-              <label className="block text-sm font-semibold text-slate-700 mb-3">
+              <label className="block text-sm font-semibold text-slate-700 mb-1 ml-2">
                 Select Program
               </label>
               <select
@@ -185,7 +192,7 @@ const ManageDiscipline = () => {
               <>
                 {/* Discipline Form */}
                 <div className="mb-8 bg-slate-50 rounded-xl p-6 border border-slate-200">
-                  <h3 className="text-lg font-semibold text-slate-800 mb-4">
+                  <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">
                     {editing ? "Edit Discipline" : "Add New Discipline"}
                   </h3>
                   <div className="flex flex-col gap-4 sm:flex-row">
@@ -196,7 +203,6 @@ const ManageDiscipline = () => {
                         placeholder="Enter discipline name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        onKeyPress={(e) => e.key === 'Enter' && (editing ? updateBranch() : addBranch())}
                       />
                     </div>
                     {editing ? (
@@ -259,7 +265,7 @@ const ManageDiscipline = () => {
                         {branches.map((b) => (
                           <li
                             key={b.branchId}
-                            className="flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors duration-150"
+                            className="flex items-center justify-between px-6 py-2 hover:bg-slate-50 transition-colors duration-150"
                           >
                             <div className="flex items-center">
                               <div className="bg-indigo-100 p-2 rounded-lg mr-4">
