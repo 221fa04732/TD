@@ -6,8 +6,7 @@ import ManageProgram from './ManageProgram';
 import Contact from '../OtherComponent/Contact';
 import Terms from '../OtherComponent/Terms';
 import Privacy from '../OtherComponent/Privacy';
-import FacultyRegistration from './FacultyRegistration'; 
-import AddFacultyDetalis from './AddFacultyDetalis/AddFacultyDetalis'; 
+import FacultyRegistration from './FacultyRegistration';
 import AdminDashboard from './AdminLanding';
 const AdminIndex = () => {
   return (<div className='mt-16'>
@@ -18,7 +17,6 @@ const AdminIndex = () => {
       <Route path="semesters" element={<ManageSemesters />} />
       <Route path="subjects" element={<ManageCourses />} />
       <Route path="faculty-registration" element= {<FacultyRegistration/>}/>
-      <Route path="/addfacultydetails" element={<AddFacultyDetalis />} />
       <Route path="contact" element={<Contact />} />
       <Route path="terms" element={<Terms />} />
       <Route path="privacy" element={<Privacy />} />
