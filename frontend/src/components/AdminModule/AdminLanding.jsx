@@ -12,7 +12,8 @@ import {
   faUniversity,
   faCalendarAlt,
   faVideo,
-  faPlus
+  faPlus,
+  faDashboard
 } from '@fortawesome/free-solid-svg-icons';
 
 const AdminDashboard = () => {
@@ -147,8 +148,14 @@ const AdminDashboard = () => {
       title: 'Manage Classroom',
       icon: faPlus,
       color: 'bg-yellow-100 text-yellow-600',
-      path: `${basePath}/session`
+      path: `${basePath}/manage-classroom`
 ,    },
+     {
+       title: 'Assign Classroom',
+       icon: faDashboard,
+       color: 'bg-slate-100 text-slate-600',
+       path: `${basePath}/assign-classroom`
+     }
   ];
 
   return (
