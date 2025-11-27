@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require("../storeTopic/db");
 const multer = require("multer");
 const path = require("path");
+const bcrypt = require('bcrypt')
 
 // Define the directory where images are stored
 const IMAGE_DIRECTORY = "D:/Videos/Faculty_Photo";
@@ -18,48 +19,55 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // API to Handle Faculty-Photo-Upload
-router.post("/upload-faculty-photo", upload.single("file"), (req, res) => {
-  const { name } = req.body;
-  const fileName = req.file.filename;
+router.post("/faculty-register", upload.single("file"), async(req, res) => {
+  const {username, password, name, email} = req.body;
+  const fileName = req.file? req.file.filename : null;
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-  const sql = "INSERT INTO faculty (name, photo) VALUES (?, ?)";
-  db.query(sql, [name, fileName], (err, result) => {
+  const sql = "INSERT INTO faculty (name,	photo,	email,	password,	facultyCode) VALUES (?, ?, ?, ? ,?)";
+  db.query(sql, [name, fileName, email, hashedPassword, username], (err, result) => {
     if (err) {
       return res.status(500).json({ error: "Database error" });
     }
-    res.json({ message: "File uploaded successfully", file: fileName });
+    res.json({ message: "File uploaded successfully"});
   });
 });
 
 
 // API to get faculty image by name
-router.get("/faculty/image/:name", (req, res) => {
-  const facultyName = req.params.name;
+// API to get faculty image by facultyCode
+router.get("/faculty/image/:facultyCode", (req, res) => {
+  const facultyCode = req.params.facultyCode;  // e.g. "31031"
 
-  const query = `SELECT photo FROM faculty WHERE name = ? LIMIT 1`;
+  const query = `SELECT photo FROM faculty WHERE facultyCode = ? LIMIT 1`;
 
-  db.query(query, [facultyName], (err, result) => {
+  db.query(query, [facultyCode], (err, result) => {
     if (err) {
       console.error("Error fetching faculty image:", err);
       return res.status(500).json({ message: "Server error" });
     }
+
     if (result.length === 0) {
+      console.log("No faculty found with code:", facultyCode);
       return res.status(404).json({ message: "Faculty image not found" });
     }
+
     const imageName = result[0].photo;
-    const imagePath = path.join("D:/Videos/Faculty_Photo", imageName); // Corrected path forma
+    const imagePath = path.join(IMAGE_DIRECTORY, imageName);
+    console.log("Sending image:", imagePath);
+
     res.sendFile(imagePath, (err) => {
       if (err) {
-          res.status(404).send("Faculty not found");
+        console.error("Error sending file:", err);
+        res.status(404).send("File not found");
       }
-  });
-    // const imagePath = path.join(IMAGE_DIRECTORY, imageName);
-    // res.sendFile(imagePath);
+    });
   });
 });
 
+
 // Get all faculties
-router.get('/fetch-faculties', async (req, res) => {
+router.get('/fetch-faculty', async (req, res) => {
   try {
     const query = "SELECT * FROM faculty";
     db.query(query, (err, result) => {
@@ -71,6 +79,23 @@ router.get('/fetch-faculties', async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching faculties' });
+  }
+});
+
+// Delete faculties
+router.delete('/delete-faculty/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    const query = "DELETE FROM faculty WHERE id = ?";
+    db.query(query, [id], (err, result) => {
+      if (err) {
+        res.status(500).json({ message: 'Error deleting faculty' });
+      } else {
+        res.status(201).json({ message: 'deleted successfully' });
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting faculty' });
   }
 });
 
