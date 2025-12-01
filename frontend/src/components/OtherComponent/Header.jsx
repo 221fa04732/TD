@@ -9,9 +9,9 @@ const Header = ({ isLoggedIn }) => {
         className="h-10 object-contain"
       />
       <div className="flex items-center justify-center h-full">
-        <Link to='/profile'>
+        {isLoggedIn && <Link to='/profile'>
           <img src="/image/boy.png" alt="img" className="min-h-8 min-w-8 max-h-8 max-w-8 rounded-full mr-4 cursor-pointer" />
-        </Link>
+        </Link>}
         {isLoggedIn ? <Link to="/logout" className="bg-red-500 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded-md no-underline">Logout</Link> : <Link className="bg-white text-blue-600 font-semibold px-4 py-2 rounded-md hover:bg-blue-100 transition no-underline" to='/login-model'>Login</Link>}
       </div>
     </header>
