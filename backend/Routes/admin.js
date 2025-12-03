@@ -239,10 +239,13 @@ router.get("/admin-dashboard", async (req, res) => {
     const branch = await db.query("SELECT COUNT(*) FROM branches")
     const courses = await db.query("SELECT COUNT(*) FROM courses")
     const faculty = await db.query("SELECT COUNT(*) FROM faculty")
-    const users = await db.query("SELECT COUNT(*) FROM users")
+    const users = await db.query("SELECT COUNT(*) FROM students")
     const subjects = await db.query("SELECT COUNT(*) FROM subjects")
     const nptel_videos = await db.query("SELECT COUNT(*) FROM nptel_videos")
     const schedule = await db.query("SELECT COUNT(*) FROM schedule")
+    const batches = await db.query("SELECT COUNT(*) FROM batch")
+    const section = await db.query("SELECT COUNT(*) FROM section")
+    const classroom = await db.query("SELECT COUNT(*) FROM classroom")
     res.json({
       branch,
       courses,
@@ -250,11 +253,224 @@ router.get("/admin-dashboard", async (req, res) => {
       users,
       subjects,
       nptel_videos,
-      schedule
+      schedule,
+      batches,
+      section,
+      classroom
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   } 
+});
+
+router.get("/alluser", async (req, res) => {
+  try {
+    const [results] = await db.query("SELECT id, regNo, email, name FROM students");
+    res.json({
+      data: results
+    });
+  } catch (err) {
+    res.status(500).json({
+      message: "Error fetching users from database"
+    });
+  }
+});
+
+router.delete("/deleteUser/:id", async (req, res) => {
+  const id = req.params.id;
+  try {
+  const [result] = await db.query("DELETE FROM students WHERE id = ?", [id]);
+  if (result.affectedRows === 0) {
+    return res.status(404).json({
+      message: "No student found with that ID"
+    });
+  }
+  res.json({
+    message: "User deleted successfully"
+  });
+} catch (err) {
+  console.error(err);
+  res.status(500).json({
+    message: "Error while deleting user's info"
+  });
+}
+
+});
+
+router.get("/batches", async (req, res) => {
+  try {
+    const [results] = await db.query("SELECT * FROM batch");
+    res.json({
+      data: results
+    });
+  } catch (err) {
+    res.status(500).json({
+      message: "Error fetching batch from database"
+    });
+  }
+});
+
+router.post("/batches", async (req, res) => {
+  const { batchName } = req.body;
+  try {
+    await db.query(
+      "INSERT INTO batch (batchName) VALUES (?)",
+      [batchName]
+    );
+    res.json({ message: "batch added successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put("/batches/:id", async (req, res) => {
+  const { id } = req.params;
+  const { batchName } = req.body;
+  try {
+    await db.query("UPDATE batch SET batchName = ? WHERE id = ?", [batchName, id]);
+    res.json({ message: "batch updated successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/batches/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.query("DELETE FROM batch WHERE id = ?", [id]);
+    res.json({ message: "batch deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get("/sections", async (req, res) => {
+  const { semId, batchId } = req.query;
+  try {
+    const [result] = await db.query("SELECT * FROM section WHERE semesterId = ? AND batchId = ?", [semId, batchId]);
+    res.json({ 
+      result
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/sections", async (req, res) => {
+  const { sectionName, semesterId, batchId } = req.body;
+  let connection;
+  try {
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+    const [result1] = await connection.query(
+      "INSERT INTO section (sectionName, semesterId, batchId) VALUES (?, ?, ?)",
+      [sectionName, semesterId, batchId]
+    );
+    const sectionId = result1.insertId;
+    const [subjects] = await connection.query(
+      "SELECT subjectId FROM subjects WHERE semesterId = ?",
+      [semesterId]
+    );
+    if (subjects.length > 0) {
+      const classroomValues = subjects.map(subject => [sectionId, subject.subjectId]);
+      await connection.query(
+        "INSERT INTO classroom (sectionId, subjectId) VALUES ?",
+        [classroomValues]
+      );
+    }
+    await connection.commit();
+    res.json({ 
+      message: "Section added successfully", 
+      sectionId: sectionId,
+      subjectsAdded: subjects.length 
+    });
+
+  } 
+  catch (err) {
+    if (connection) {
+      await connection.rollback();
+    }
+    console.error("Error adding section:", err);
+  } 
+  finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+});
+
+router.put("/sections/:id", async (req, res) => {
+  const { id } = req.params;
+  const { sectionName } = req.body;
+  try {
+    const [result] = await db.query("UPDATE section SET sectionName = ? WHERE id = ?", [sectionName, id]);
+    res.json({ message: "section updated successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/sections/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.query("DELETE FROM section WHERE id = ?", [id]);
+    res.json({ message: "section deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get("/classroom/:id", async (req, res) => {
+  const { id: sectionId } = req.params;
+
+  try {
+    const [result] = await db.query(
+      `SELECT 
+         classroom.id AS id,
+         subjects.subjectName,
+         subjects.subjectCode,
+         classroom.facultyId as facultyId
+       FROM classroom
+       JOIN subjects
+         ON classroom.subjectId = subjects.subjectId
+       WHERE classroom.sectionId = ?`,
+      [sectionId]
+    );
+    res.json(result);
+  } 
+  catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/classroom/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.query("DELETE FROM classroom WHERE id = ?", [id]);
+    res.json({ 
+      message: "classroom deleted successfully" 
+    });
+  } 
+  catch (err) {
+    res.status(500).json({ 
+      error: err.message 
+    });
+  }
+});
+
+router.delete("/classroom/faculty/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.query("UPDATE classroom SET facultyId = NULL WHERE id = ?", [id]);
+    res.json({ 
+      message: "faculty removed successfully" 
+    });
+  } 
+  catch (err) {
+    res.status(500).json({ 
+      error: err.message 
+    });
+  }
 });
 
 module.exports = router;

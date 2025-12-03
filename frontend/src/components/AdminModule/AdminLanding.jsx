@@ -12,8 +12,7 @@ import {
   faUniversity,
   faCalendarAlt,
   faVideo,
-  faPlus,
-  faDashboard
+  faPlus
 } from '@fortawesome/free-solid-svg-icons';
 
 const AdminDashboard = () => {
@@ -54,11 +53,11 @@ const AdminDashboard = () => {
     fetchData();
   }, [])
 
-  if(loader || !data) {
+  if(loader) {
     return <Loader />
   }
 
-  if(error) {
+  if(error || !data) {
     return <ErrorPage />
   }
 
@@ -102,6 +101,24 @@ const AdminDashboard = () => {
     { 
       title: 'Total CDot Schedules', 
       value: data.schedule[0][0]['COUNT(*)'],
+      icon: faCalendarAlt, 
+      color: 'bg-teal-500',
+    },
+    { 
+      title: 'Total Batches', 
+      value: data.batches[0][0]['COUNT(*)'],
+      icon: faCalendarAlt, 
+      color: 'bg-teal-500',
+    },
+    { 
+      title: 'Total Section', 
+      value: data.section[0][0]['COUNT(*)'],
+      icon: faCalendarAlt, 
+      color: 'bg-teal-500',
+    },
+    { 
+      title: 'Total Classroom', 
+      value: data.classroom[0][0]['COUNT(*)'],
       icon: faCalendarAlt, 
       color: 'bg-teal-500',
     }
@@ -149,13 +166,7 @@ const AdminDashboard = () => {
       icon: faPlus,
       color: 'bg-yellow-100 text-yellow-600',
       path: `${basePath}/manage-classroom`
-,    },
-     {
-       title: 'Assign Classroom',
-       icon: faDashboard,
-       color: 'bg-slate-100 text-slate-600',
-       path: `${basePath}/assign-classroom`
-     }
+,    }
   ];
 
   return (

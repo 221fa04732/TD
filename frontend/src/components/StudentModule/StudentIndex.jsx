@@ -1,7 +1,6 @@
 import React from 'react';
 import  { useState, useEffect } from 'react';
-import {  Routes, Route, Outlet } from 'react-router-dom';
-import Navbar from '../StudentModule/View/MainComponent/Navbar'; // Assuming you have a Navbar component
+import {  Routes, Route, Outlet } from 'react-router-dom';  
 import Home from './View/MainComponent/Home'; // Assuming you have a Home component
 import ExploreMaterial from '../StudentModule/View/MainComponent/ExploreMaterial'; // Assuming you have an ExploreMaterial component
 import Logout from '../Registration/Logout'; // Assuming you have a Logout component
@@ -22,7 +21,6 @@ function StudentIndex({isLoggedIn}) {
     }, []);
   return (
     <div className="app">
-      <Navbar isLoggedIn={isLoggedIn}/>
       <main>
         <Routes>
           <Route path="/" element={<Home username={userState}/>} />

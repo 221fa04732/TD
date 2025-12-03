@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import Navbar from "./Navbar";
 import Home from "./Home";
 import UpdateCourse from "./Update/UpdateCourse";
 import Logout from "../../../Registration/Logout";
@@ -49,10 +48,7 @@ function Faculty({ isLoggedIn }) {
     return <ErrorMessage message={error} />;
   }
 
-  return (
-    <div className="faculty-container">
-      <Navbar isLoggedIn={isLoggedIn} user={userState} />
-      
+  return (<div className="faculty-container">
       <div className="faculty-content">
         <Routes>
           <Route path="/" element={<Home username={userState?.username} />} />

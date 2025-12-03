@@ -136,45 +136,19 @@ const ManageCourses = () => {
     }
   };
 
-  const handleDelete = async (id, password) => {
+  const handleDelete = async (id) => {
     setLoading(true);
     try {
-      if (!username) {
-        alert("Username not available. Please login again.");
-        return;
-      }
-
-      if (!password) {
-        alert("Password is required.");
-        return;
-      }
-
-      const res = await axios.post(
-        "http://localhost:5000/api/verify-password",
-        {
-          username,
-          password,
-        }
-      );
-
-      if (!res.data.success) {
-        alert(res.data.message || "Password is incorrect.");
-        return;
-      }
-
       const deleteRes = await axios.delete(
         `http://localhost:5000/api/admin/subjects/${id}`
       );
-
-      if (deleteRes.status === 200 || deleteRes.status === 204) {
         fetchSubjects();
         alert("Subject deleted successfully.");
-      } else {
-        alert("Failed to delete subject. Try again later.");
-      }
-    } catch {
+    } 
+    catch {
       alert("Failed to delete subject.");
-    } finally {
+    } 
+    finally {
       setDeleteSubjectModalInfo({
         open: false,
         subjectId: null,
@@ -193,20 +167,6 @@ const ManageCourses = () => {
             </h2>
           </div>
           <div className="p-6">
-            <DeleteConfirmModal
-              isOpen={deleteSubjectModalInfo.open}
-              itemName="Subject"
-              onClose={() =>
-                setDeleteSubjectModalInfo({
-                  open: false,
-                  subjectId: null,
-                })
-              }
-              onConfirm={(password) =>
-                handleDelete(deleteSubjectModalInfo.subjectId, password)
-              }
-            />
-
             {/* Program Selection */}
             <div className="mb-6">
               <label className="block text-sm font-semibold text-slate-700 mb-1 ml-2">
@@ -419,10 +379,7 @@ const ManageCourses = () => {
                               <button
                                 className="inline-flex items-center justify-center rounded-lg border border-rose-500 bg-white px-4 py-2 text-xs font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-opacity-50"
                                 onClick={() =>
-                                  setDeleteSubjectModalInfo({
-                                    open: true,
-                                    subjectId: s.subjectId,
-                                  })
+                                  handleDelete(s.subjectId)
                                 }
                               >
                                 <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

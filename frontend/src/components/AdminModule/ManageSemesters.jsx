@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import DeleteConfirmModal from "../FacultyModule/View/MainComponent/Update/ConfirmDeleteModal";
 
 const ManageSemesters = () => {
   const [courses, setCourses] = useState([]);
@@ -124,46 +123,19 @@ const ManageSemesters = () => {
     }
   };
 
-  const handleDeleteSemester = async (id, password) => {
+  const handleDeleteSemester = async (id) => {
     setLoading(true);
     try {
-      if (!username) {
-        alert("Username not available. Please login again.");
-        return;
-      }
-
-      if (!password) {
-        alert("Password is required.");
-        return;
-      }
-
-      const res = await axios.post(
-        "http://localhost:5000/api/verify-password",
-        {
-          username,
-          password,
-        }
-      );
-
-      if (!res.data.success) {
-        alert(res.data.message || "Password is incorrect.");
-        return;
-      }
-
       const deleteRes = await axios.delete(
         `http://localhost:5000/api/admin/semesters/${id}`
       );
-
-      if (deleteRes.status === 200 || deleteRes.status === 204) {
         fetchSemesters();
         alert("Semester deleted successfully.");
-      } else {
-        alert("Failed to delete semester.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Failed to delete semester. Make sure no subjects depend on it.");
-    } finally {
+    } 
+    catch (err) {
+      alert("Failed to delete semester.");
+    } 
+    finally {
       setDeleteSemesterModalInfo({ open: false, semesterId: null });
       setLoading(false);
     }
@@ -179,18 +151,7 @@ const ManageSemesters = () => {
             </h2>
           </div>
           <div className="p-6">
-            <DeleteConfirmModal
-              isOpen={deleteSemesterModalInfo.open}
-              itemName="Semester"
-              onClose={() =>
-                setDeleteSemesterModalInfo({ open: false, semesterId: null })
-              }
-              onConfirm={(password) =>
-                handleDeleteSemester(deleteSemesterModalInfo.semesterId, password)
-              }
-            />
-
-            {/* Program Selection */}
+           {/* Program Selection */}
             <div className="mb-6">
               <label className="block text-sm font-semibold text-slate-700 mb-1 ml-2">
                 Select Program
@@ -345,10 +306,7 @@ const ManageSemesters = () => {
                               <button
                                 className="inline-flex items-center justify-center rounded-lg border border-rose-500 bg-white px-4 py-2 text-xs font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-opacity-50"
                                 onClick={() =>
-                                  setDeleteSemesterModalInfo({
-                                    open: true,
-                                    semesterId: s.semesterId,
-                                  })
+                                  handleDeleteSemester(s.semesterId)
                                 }
                               >
                                 <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

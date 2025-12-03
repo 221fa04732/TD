@@ -46,44 +46,94 @@ router.post("/register", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
-// Login endpoint
+
+
 router.post('/login', async (req, res) => {
   const { username, password, role } = req.body;
-
-    const query = 'SELECT * FROM users WHERE username = ? AND role = ?';
-    db.query(query, [username, role], async (err, results) => {
-        if (err) {
-            console.error('Error logging in:', err);
-            res.status(500).json({ message: 'Error logging in' });
-            return;
+  if(role == 'student'){
+    try{
+      const query = 'SELECT * FROM students WHERE regNo = ?';
+      db.query(query, [username], async (err, results) => {
+        if (err || !results || results.length == 0 ) {
+          res.status(500).json({ message: 'Error logging in' });
+          return;
         }
-
-      if (results.length > 0) {
-          const user = results[0];
-
-          try {
-              const isMatch = await bcrypt.compare(password, user.password);
-              if (isMatch) {
-                  // Generate a JWT token
-                  const token = jwt.sign(
-                      { id: user.id, username: user.username, role: user.role }, // Payload
-                      process.env.JWT_SECRET, // Secret key
-                      { expiresIn: '1h' } // Token expiration
-                  );
-
-                  // Send the token to the client
-                  res.json({ message: 'Login successful!', success: true, token });
-              } else {
-                  res.status(401).json({ message: 'Invalid credentials', success: false });
-              }
-          } catch (error) {
-              console.error('Error comparing passwords:', error);
-              res.status(500).json({ message: 'Error logging in' });
-          }
-      } else {
+        const isMatch = await bcrypt.compare(password, results[0].password);
+        if (isMatch) {
+          const token = jwt.sign({ 
+              id: results[0].id, 
+              username: results[0].regNo, 
+              role: role 
+            },
+            process.env.JWT_SECRET,
+          );
+          res.json({ message: 'Login successful!', success: true, token, role, username });
+        } 
+        else {
           res.status(401).json({ message: 'Invalid credentials', success: false });
-      }
-  });
+        }
+      })
+    }
+    catch(e){
+      res.status(500).json({ message: 'Error logging in' });
+    }          
+  }   
+  if(role == 'faculty'){
+    try{
+      const query = 'SELECT * FROM faculty WHERE facultyCode = ?';
+      db.query(query, [username], async (err, results) => {
+        if (err || !results || results.length == 0 ) {
+          res.status(500).json({ message: 'Error logging in' });
+          return;
+        }
+        const isMatch = await bcrypt.compare(password, results[0].password);
+        if (isMatch) {
+          const token = jwt.sign({ 
+              id: results[0].id, 
+              username: results[0].facultyCode, 
+              role: role 
+            },
+            process.env.JWT_SECRET,
+          );
+          res.json({ message: 'Login successful!', success: true, token, role, username });
+        } 
+        else {
+          res.status(401).json({ message: 'Invalid credentials', success: false });
+        }
+      })
+    }
+    catch(e){
+      res.status(500).json({ message: 'Error logging in' });
+    }          
+  } 
+  if(role == 'admin'){
+    try{
+      const query = 'SELECT * FROM admin WHERE userName = ?';
+      db.query(query, [username], async (err, results) => {
+        if (err || !results || results.length == 0 ) {
+          res.status(500).json({ message: 'Error logging in' });
+          return;
+        }
+        const isMatch = await bcrypt.compare(password, results[0].password);
+        if (isMatch) {
+          const token = jwt.sign({ 
+              id: results[0].id, 
+              username: results[0].userName, 
+              role: role 
+            },
+            process.env.JWT_SECRET,
+          );
+          res.json({ message: 'Login successful!', success: true, token, role, username });
+        } 
+        else {
+          res.status(401).json({ message: 'Invalid credentials', success: false });
+        }
+      })
+    }
+    catch(e){
+      res.status(500).json({ message: 'Error logging in' });
+    }          
+  } 
 });
 
 // Middleware to verify JWT token

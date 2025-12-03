@@ -72,46 +72,19 @@ const ManageProgram = () => {
     }
   };
 
-  const handleDeleteCourse = async (id, password) => {
+  const handleDeleteCourse = async (id) => {
     setLoading(true);
     try {
-      if (!username) {
-        alert("Username not available. Please login again.");
-        return;
-      }
-
-      if (!password) {
-        alert("Password is required.");
-        return;
-      }
-
-      const res = await axios.post(
-        "http://localhost:5000/api/verify-password",
-        {
-          username,
-          password,
-        }
-      );
-
-      if (!res.data.success) {
-        alert(res.data.message || "Password is incorrect.");
-        return;
-      }
-
       const deleteRes = await axios.delete(
         `http://localhost:5000/api/admin/courses/${id}`
       );
-
-      if (deleteRes.status === 200 || deleteRes.status === 204) {
         fetchCourses();
         alert("Program deleted successfully.");
-      } else {
-        alert("Failed to delete program. Try again later.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Failed to delete program. Make sure no branches depend on it.");
-    } finally {
+    } 
+    catch (err) {
+      alert("Failed to delete program.");
+    } 
+    finally {
       setDeleteCourseModalInfo({ open: false, courseId: null });
       setLoading(false);
     }
@@ -127,17 +100,6 @@ const ManageProgram = () => {
             </h2>
           </div>
           <div className="p-6">
-            <DeleteConfirmModal
-              isOpen={deleteCourseModalInfo.open}
-              itemName="Program"
-              onClose={() =>
-                setDeleteCourseModalInfo({ open: false, courseId: null })
-              }
-              onConfirm={(password) =>
-                handleDeleteCourse(deleteCourseModalInfo.courseId, password)
-              }
-            />
-
             {/* Program Form */}
             <div className="mb-8 bg-slate-50 rounded-xl p-6 border border-slate-200">
               <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">
@@ -241,10 +203,7 @@ const ManageProgram = () => {
                           <button
                             className="inline-flex items-center justify-center rounded-lg border border-rose-500 bg-white px-4 py-2 text-xs font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-opacity-50"
                             onClick={() =>
-                              setDeleteCourseModalInfo({
-                                open: true,
-                                courseId: c.courseId,
-                              })
+                              handleDeleteCourse(c.courseId)
                             }
                           >
                             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
