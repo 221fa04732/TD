@@ -473,12 +473,25 @@ router.delete("/classroom/faculty/:id", async (req, res) => {
   }
 });
 
-router.put("/classroom/assign-faculty", async (req, res) => {
-  const { facultyId, subjectsId } = req.body;
+
+
+router.get("/allSubject", async (req, res) => {
   try {
-    await db.query("UPDATE classroom SET facultyId = ? WHERE id = ?", [facultyId, subjectsId]);
+    const [result] = await db.query("SELECT subjectId, subjectName, subjectCode FROM subjects");
     res.json({ 
-      message: "faculty added successfully" 
+      result
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/classroom/add-subject", async (req, res) => {
+  const { sectionId, subjectId } = req.body;
+  try {
+    await db.query("INSERT INTO classroom (sectionId, subjectId) VALUES (?, ?)", [sectionId, subjectId]);
+    res.json({ 
+      message: "subject added successfully" 
     });
   } 
   catch (err) {
