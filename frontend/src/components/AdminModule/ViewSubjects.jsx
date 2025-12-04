@@ -5,6 +5,42 @@ export default function ViewSubjects({ sectionId }) {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [openFacultyMenu, setOpenFacultyMenu] = useState(false);
+  const [selectedSubjectId, setSelectedSubjectId] = useState(null)
+  const [selectedFaculty, setSelectedFaculty] = useState(null)
+  const [faculty, setFaculty]= useState([])
+
+  const handleAssignFaculty = async () => {
+    try {
+      const response = await axios.put(`http://localhost:5000/api/admin//classroom/assign-faculty`,{
+        facultyId: selectedFaculty, 
+        subjectsId: selectedSubjectId
+      });
+      alert('faculty added sucessfully')
+      fetchSubjects();
+    } 
+    catch (err) {
+      console.log('error occured')
+    } 
+    finally{
+      setOpenFacultyMenu(false)
+      setSelectedSubjectId(null)
+      setSelectedFaculty(null)
+      setFaculty([])
+    }
+  };
+
+  const fetchFaculty = async () => {
+    try {
+      const response = await axios.get(
+        `http://localhost:5000/api/admin/faculty`
+      );
+      setFaculty(response.data)
+    } 
+    catch (err) {
+      
+    } 
+  };
 
   const fetchSubjects = async () => {
     setLoading(true);
@@ -53,8 +89,66 @@ export default function ViewSubjects({ sectionId }) {
     fetchSubjects();
   }, []);
 
+  useEffect(()=>{
+    fetchFaculty();
+  },[openFacultyMenu])
+
   return (
     <div className="p-6">
+      {openFacultyMenu && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
+            <div className="border-b border-slate-200 px-6 py-4">
+              <h3 className="text-lg font-semibold text-slate-800 text-center">
+                Assign Faculty
+              </h3>
+            </div>
+            <div className="px-6 py-4">
+              <label className="mb-1 ml-3 block text-sm font-semibold text-slate-700">
+                Select Faculty
+              </label>
+              <select
+                className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-200 focus:ring-opacity-50 hover:border-slate-400"
+                value={selectedFaculty}
+                onChange={(e) => {
+                  setSelectedFaculty(e.target.value)
+                }}
+              >
+                <option value="">-- Choose a Faculty --</option>
+                {faculty.map((items) => (
+                  <option key={items.id} value={items.facultyCode}>
+                    {items.facultyCode}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="border-t border-slate-200 px-6 py-4">
+              <div className="flex justify-end space-x-3">
+                <button
+                  onClick={() => {
+                    setOpenFacultyMenu(false)
+                    setSelectedSubjectId(null)
+                    setSelectedFaculty(null)
+                    setFaculty([])
+                  }}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:shadow focus:outline-none focus:ring-2 focus:ring-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    handleAssignFaculty()
+                  }}
+                  className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
+                  disabled={!selectedFaculty}
+                >
+                  Assign Faculty
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex justify-end items-center mb-6">
         <button
           onClick={fetchSubjects}
@@ -121,17 +215,27 @@ export default function ViewSubjects({ sectionId }) {
                   </div>
                   <div className="col-span-4">
                   {subject.facultyId ? 
-                    <div className="flex">
-                        <button
-                        onClick={() => handleDeleteFaculty(subject.id)}
-                            className="bg-red-100 hover:bg-red-300 p-2 rounded-lg mr-3">
-                            <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                        <div>{subject.facultyId}</div>
+                    <div className="flex justify-start items-center">
+                      <button
+                      onClick={() => handleDeleteFaculty(subject.id)}
+                          className="bg-white">
+                          <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                      </button>
+                      <div>{subject.facultyId}</div>
                     </div> : 
-                    <div>Assign faculty</div>}
+                    <button
+                      onClick={() => {
+                        setOpenFacultyMenu(true)
+                        setSelectedSubjectId(subject.id)
+                      }}
+                      className="bg-blue-100 hover:bg-blue-300 py-2 px-4 rounded-lg mr-3 flex justify-center items-center gap-2 text-black text-xs font-semibold border">
+                      <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                      </svg>
+                      <span>Assign</span>
+                    </button>}
                   </div>
                   <div className="col-span-2">
                     <button

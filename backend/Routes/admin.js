@@ -227,7 +227,7 @@ router.delete("/subjects/:id", async (req, res) => {
 
 router.get("/faculty", async (req, res) => {
   try {
-    const [results] = await db.query("SELECT * FROM users WHERE role = 'faculty'");
+    const [results] = await db.query("SELECT * FROM faculty");
     res.json(results);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -464,6 +464,21 @@ router.delete("/classroom/faculty/:id", async (req, res) => {
     await db.query("UPDATE classroom SET facultyId = NULL WHERE id = ?", [id]);
     res.json({ 
       message: "faculty removed successfully" 
+    });
+  } 
+  catch (err) {
+    res.status(500).json({ 
+      error: err.message 
+    });
+  }
+});
+
+router.put("/classroom/assign-faculty", async (req, res) => {
+  const { facultyId, subjectsId } = req.body;
+  try {
+    await db.query("UPDATE classroom SET facultyId = ? WHERE id = ?", [facultyId, subjectsId]);
+    res.json({ 
+      message: "faculty added successfully" 
     });
   } 
   catch (err) {
