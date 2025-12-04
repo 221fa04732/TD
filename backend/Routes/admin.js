@@ -458,6 +458,21 @@ router.delete("/classroom/:id", async (req, res) => {
   }
 });
 
+router.put("/classroom/assign-faculty", async (req, res) => {
+  const { facultyId, classroomId } = req.body;
+  try {
+    await db.query("UPDATE classroom SET facultyId = ? WHERE id = ?", [facultyId, classroomId]);
+    res.json({ 
+      message: "faculty added successfully" 
+    });
+  } 
+  catch (err) {
+    res.status(500).json({ 
+      error: err.message 
+    });
+  }
+});
+
 router.delete("/classroom/faculty/:id", async (req, res) => {
   const { id } = req.params;
   try {

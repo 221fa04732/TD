@@ -38,7 +38,7 @@ export default function ViewSubjects({ sectionId }) {
     try {
       const response = await axios.put(`http://localhost:5000/api/admin/classroom/assign-faculty`,{
         facultyId: selectedFaculty, 
-        subjectsId: selectedSubjectId
+        classroomId: selectedSubjectId
       });
       alert('faculty added sucessfully')
       fetchSubjects();
