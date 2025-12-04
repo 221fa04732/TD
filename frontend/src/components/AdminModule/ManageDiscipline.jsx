@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import DeleteConfirmModal from "../FacultyModule/View/MainComponent/Update/ConfirmDeleteModal";
+import { Link } from "react-router-dom";
 
 const ManageDiscipline = () => {
   const [courses, setCourses] = useState([]);
@@ -118,8 +118,22 @@ const ManageDiscipline = () => {
   };
 
   return (
-    <div className="min-h-scren">
-      <div className="mx-auto w-11/12 mt-20 mb-16 min-h-screen">
+    <div className="min-h-screen flex flex-col justify-start items-center">
+      <div className="w-11/12 flex justify-end items-center py-3 bg-white">
+        <Link 
+          to="/adminindex" 
+          className="group inline-flex items-center gap-2 rounded-lg bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition-all duration-200 hover:bg-indigo-100 hover:text-indigo-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+        >
+          <svg className="w-4 h-4 transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Admin Dashboard</span>
+          <svg className="w-4 h-4 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </Link>
+      </div>
+      <div className="mx-auto w-11/12 mb-16 min-h-screen">
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <div className="bg-yellow-400/70 px-6 py-3">
             <h2 className="text-2xl font-bold text-white">

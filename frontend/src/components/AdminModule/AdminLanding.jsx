@@ -12,7 +12,8 @@ import {
   faUniversity,
   faCalendarAlt,
   faVideo,
-  faPlus
+  faPlus,
+  
 } from '@fortawesome/free-solid-svg-icons';
 
 const AdminDashboard = () => {
