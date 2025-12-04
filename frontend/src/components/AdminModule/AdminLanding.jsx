@@ -13,6 +13,9 @@ import {
   faCalendarAlt,
   faVideo,
   faPlus,
+  faLayerGroup,  
+  faColumns,       
+  faChalkboardTeacher
   
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -108,20 +111,20 @@ const AdminDashboard = () => {
     { 
       title: 'Total Batches', 
       value: data.batches[0][0]['COUNT(*)'],
-      icon: faCalendarAlt, 
-      color: 'bg-teal-500',
+      icon:  faLayerGroup,  
+      color: 'bg-yellow-500',
     },
     { 
       title: 'Total Section', 
       value: data.section[0][0]['COUNT(*)'],
-      icon: faCalendarAlt, 
-      color: 'bg-teal-500',
+      icon: faColumns, 
+      color: 'bg-emerald-500',
     },
     { 
       title: 'Total Classroom', 
       value: data.classroom[0][0]['COUNT(*)'],
-      icon: faCalendarAlt, 
-      color: 'bg-teal-500',
+      icon: faChalkboardTeacher, 
+      color: 'bg-fuchsia-500',
     }
   ];
 
