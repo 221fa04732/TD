@@ -153,6 +153,12 @@ const AdminDashboard = () => {
       color: 'bg-orange-100 text-orange-600',
       path: `${basePath}/subjects`
     },
+    {
+      title: 'Manage Classroom',
+      icon: faPlus,
+      color: 'bg-yellow-100 text-yellow-600',
+      path: `${basePath}/manage-classroom`
+    },
     { 
       title: 'Manage Faculty', 
       icon: faUser, 
@@ -165,12 +171,6 @@ const AdminDashboard = () => {
       color: 'bg-indigo-100 text-indigo-600',
       path: `${basePath}/students`
     },
-    {
-      title: 'Manage Classroom',
-      icon: faPlus,
-      color: 'bg-yellow-100 text-yellow-600',
-      path: `${basePath}/manage-classroom`
-,    }
   ];
 
   return (
@@ -184,11 +184,11 @@ const AdminDashboard = () => {
       </header>
       <div className="flex">
         <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
             {stats.map((stat, index) => (
-              <div key={index} className="rounded-lg shadow-sm border border-gray-200 p-6 bg-blue-50 hover:bg-white hover:scale-105">
-                <div className="flex items-center justify-between ">
-                  <div>
+              <div key={index} className="rounded-lg shadow-sm border border-gray-200 bg-blue-50 hover:bg-white hover:scale-105 px-4 pt-4">
+                <div className="h-full flex items-start justify-between">
+                  <div className='h-full flex flex-col justify-between items-between'> 
                     <p className="text-gray-500 text-sm font-medium">{stat.title}</p>
                     <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
                   </div>
@@ -202,7 +202,7 @@ const AdminDashboard = () => {
           <div className="my-16">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-4 gap-4">
                 {quickActions.map((action, index) => (
                   <Link
                     key={index}

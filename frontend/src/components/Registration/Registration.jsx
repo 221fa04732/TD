@@ -1,46 +1,82 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 const RegistrationPage = () => {
   const [formData, setFormData] = useState({
+    name: '',
     registrationNo: '',
     password: '',
-    confirmPassword: '',
     email: '',
+    batch: '', 
     program: '',
     discipline: '',
     semester: '',
-    batch: '',
     section: ''
   });
 
   const [dropdownData, setDropdownData] = useState({
+    batches: [], 
     programs: [],
     disciplines: [],
     semesters: [],
-    batches: [],
     sections: []
   });
 
   const [loading, setLoading] = useState({
+    batches: false, 
     programs: false,
     disciplines: false,
     semesters: false,
-    batches: false,
     sections: false
   });
 
-  // Fetch programs on component mount
+  const [errors, setErrors] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
-    fetchPrograms();
     fetchBatches();
   }, []);
+
+  // Fetch batches first
+  const fetchBatches = async () => {
+    setLoading(prev => ({ ...prev, batches: true }));
+    try {
+      const response = await axios.get('http://localhost:5000/api/admin/batches');
+      setDropdownData(prev => ({ ...prev, batches: response.data.data }));
+    } catch (error) {
+      console.error('Error fetching batches:', error);
+      alert('Failed to load batches');
+    } finally {
+      setLoading(prev => ({ ...prev, batches: false }));
+    }
+  };
+
+  // Fetch disciplines when program is selected
+  useEffect(() => {
+    if (formData.batch) {  
+      fetchPrograms();
+    }
+  }, [formData.batch]);
+
+  // Fetch programs
+  const fetchPrograms = async () => {
+    setLoading(prev => ({ ...prev, programs: true }));
+    try {
+      const response = await axios.get('http://localhost:5000/api/admin/courses');
+      setDropdownData(prev => ({ ...prev, programs: response.data }));
+    } catch (error) {
+      console.error('Error fetching programs:', error);
+      alert('Failed to load programs');
+    } finally {
+      setLoading(prev => ({ ...prev, programs: false }));
+    }
+  };
 
   // Fetch disciplines when program is selected
   useEffect(() => {
     if (formData.program) {
       fetchDisciplines(formData.program);
-      // Reset dependent fields
       setFormData(prev => ({
         ...prev,
         discipline: '',
@@ -56,11 +92,25 @@ const RegistrationPage = () => {
     }
   }, [formData.program]);
 
+  const fetchDisciplines = async (courseId) => {
+    setLoading(prev => ({ ...prev, disciplines: true }));
+    try {
+      const response = await axios.get(`http://localhost:5000/api/admin/branches/${courseId}`);
+      setDropdownData(prev => ({ ...prev, disciplines: response.data }));
+    } catch (error) {
+      if (error.response?.status !== 404) {
+        console.error('Error fetching disciplines:', error);
+      }
+      setDropdownData(prev => ({ ...prev, disciplines: [] }));
+    } finally {
+      setLoading(prev => ({ ...prev, disciplines: false }));
+    }
+  };
+
   // Fetch semesters when discipline is selected
   useEffect(() => {
     if (formData.discipline) {
       fetchSemesters(formData.discipline);
-      // Reset dependent fields
       setFormData(prev => ({
         ...prev,
         semester: '',
@@ -74,98 +124,45 @@ const RegistrationPage = () => {
     }
   }, [formData.discipline]);
 
-  // Fetch sections when batch is selected
-  useEffect(() => {
-    if (formData.batch) {
-      fetchSections(formData.batch);
-      // Reset dependent field
-      setFormData(prev => ({
-        ...prev,
-        section: ''
-      }));
-    }
-  }, [formData.batch]);
-
-  const fetchPrograms = async () => {
-    setLoading(prev => ({ ...prev, programs: true }));
-    try {
-      const response = await fetch('http://localhost:5000/api/admin/courses');
-      if (response.ok) {
-        const data = await response.json();
-        setDropdownData(prev => ({ ...prev, programs: data }));
-      } else {
-        console.error('Failed to fetch programs');
-      }
-    } catch (error) {
-      console.error('Error fetching programs:', error);
-    } finally {
-      setLoading(prev => ({ ...prev, programs: false }));
-    }
-  };
-
-  const fetchDisciplines = async (courseId) => {
-    setLoading(prev => ({ ...prev, disciplines: true }));
-    try {
-      const response = await fetch(`http://localhost:5000/api/admin/branches/${courseId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setDropdownData(prev => ({ ...prev, disciplines: data }));
-      } else {
-        console.error('Failed to fetch disciplines');
-      }
-    } catch (error) {
-      console.error('Error fetching disciplines:', error);
-    } finally {
-      setLoading(prev => ({ ...prev, disciplines: false }));
-    }
-  };
-
   const fetchSemesters = async (branchId) => {
     setLoading(prev => ({ ...prev, semesters: true }));
     try {
-      const response = await fetch(`http://localhost:5000/api/admin/semesters/${branchId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setDropdownData(prev => ({ ...prev, semesters: data }));
-      } else {
-        console.error('Failed to fetch semesters');
-      }
+      const response = await axios.get(`http://localhost:5000/api/admin/semesters/${branchId}`);
+      setDropdownData(prev => ({ ...prev, semesters: response.data }));
     } catch (error) {
-      console.error('Error fetching semesters:', error);
+      if (error.response?.status !== 404) {
+        console.error('Error fetching semesters:', error);
+      }
+      setDropdownData(prev => ({ ...prev, semesters: [] }));
     } finally {
       setLoading(prev => ({ ...prev, semesters: false }));
     }
   };
 
-  const fetchBatches = async () => {
-    setLoading(prev => ({ ...prev, batches: true }));
-    try {
-      const response = await fetch('http://localhost:5000/api/admin/batch');
-      if (response.ok) {
-        const data = await response.json();
-        setDropdownData(prev => ({ ...prev, batches: data }));
-      } else {
-        console.error('Failed to fetch batches');
-      }
-    } catch (error) {
-      console.error('Error fetching batches:', error);
-    } finally {
-      setLoading(prev => ({ ...prev, batches: false }));
+  // Fetch sections when batch AND semester are selected
+  useEffect(() => {
+    if (formData.batch && formData.semester) {
+      fetchSections();
+    } else {
+      setFormData(prev => ({ ...prev, section: '' }));
+      setDropdownData(prev => ({ ...prev, sections: [] }));
     }
-  };
+  }, [formData.batch, formData.semester]);
 
-  const fetchSections = async (batchId) => {
+  const fetchSections = async () => {
+    if (!formData.batch || !formData.semester) return;
+    
     setLoading(prev => ({ ...prev, sections: true }));
     try {
-      const response = await fetch(`http://localhost:5000/api/admin/section/${batchId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setDropdownData(prev => ({ ...prev, sections: data }));
-      } else {
-        console.error('Failed to fetch sections');
-      }
+      const response = await axios.get(
+        `http://localhost:5000/api/admin/sections?semId=${formData.semester}&batchId=${formData.batch}`
+      );
+      setDropdownData(prev => ({ ...prev, sections: response.data.result || [] }));
     } catch (error) {
-      console.error('Error fetching sections:', error);
+      if (error.response?.status !== 404) {
+        console.error('Error fetching sections:', error);
+      }
+      setDropdownData(prev => ({ ...prev, sections: [] }));
     } finally {
       setLoading(prev => ({ ...prev, sections: false }));
     }
@@ -177,301 +174,352 @@ const RegistrationPage = () => {
       ...prev,
       [name]: value
     }));
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Validation
-    if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match!');
-      return;
-    }
-
-    if (!formData.registrationNo || !formData.password || !formData.program || 
-        !formData.discipline || !formData.semester || !formData.batch || !formData.section) {
-      alert('Please fill all mandatory fields!');
-      return;
-    }
-
-    // Submit registration data
+    setIsSubmitting(true);
+    setErrors(false)
     const submitData = {
+      name: formData.name,
       registrationNo: formData.registrationNo,
       password: formData.password,
       email: formData.email || null,
+      batch: formData.batch,
       program: formData.program,
       discipline: formData.discipline,
       semester: formData.semester,
-      batch: formData.batch,
       section: formData.section
     };
-
-    console.log('Registration Data:', submitData);
     
-    // Here you would typically send data to your registration API
-    // await registerStudent(submitData);
-    alert('Registration submitted successfully!');
+    try {
+      const response = await axios.post('http://localhost:5000/api/register', submitData);
+      if (response.status === 201) {
+        alert('Registration successful!');
+        setFormData({
+          name: '',
+          registrationNo: '',
+          password: '',
+          email: '',
+          batch: '',
+          program: '',
+          discipline: '',
+          semester: '',
+          section: ''
+        })
+      }
+    } 
+    catch (error) {
+      setErrors(true)
+    } 
+    finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden">
-        <div className="flex flex-col lg:flex-row">
-          
-          {/* Left Section - Info */}
-          <div className="w-full lg:w-2/5 bg-gradient-to-b from-blue-600 to-blue-800 p-8">
-            <div className="text-center mb-8">
-              <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                </svg>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+          <div className="lg:col-span-2">
+            <div className="flex flex-col justify-center items-center bg-white rounded-2xl shadow-xl overflow-hidden">
+              <div className="w-full flex justify-center itens-center bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-6">
+                <h2 className="text-2xl font-bold text-white flex items-center">Create Your Account</h2>
               </div>
-              <h2 className="text-2xl font-bold text-white mb-2">Student Registration</h2>
-              <p className="text-blue-100">Join our educational platform</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center text-blue-100">
-                <svg className="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Quick and easy registration</span>
-              </div>
-              <div className="flex items-center text-blue-100">
-                <svg className="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Secure your account</span>
-              </div>
-              <div className="flex items-center text-blue-100">
-                <svg className="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Access all features</span>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-blue-500">
-              <Link 
-                to="/" 
-                className="flex items-center justify-center text-blue-200 hover:text-white transition-colors duration-300 font-semibold"
-              >
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 17l-5-5m0 0l5-5m-5 5h12" />
-                </svg>
-                Back to Login
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Section - Registration Form */}
-          <div className="w-full lg:w-3/5 p-8">
-            <div className="max-w-md mx-auto">
-              <div className="mb-8">
-                <h2 className="text-3xl font-bold text-gray-800 mb-2">Create Account</h2>
-                <p className="text-gray-600">Fill in your details to register as a student</p>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Registration Number */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Registration Number <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="registrationNo"
-                    value={formData.registrationNo}
-                    onChange={handleInputChange}
-                    placeholder="Enter registration number"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                  />
+              <form onSubmit={handleSubmit} className="w-full p-8 flex flex-col justify-center items-center">
+                <div className="w-full mb-10">
+                  <div className="flex items-center mb-2">
+                    <h3 className="text-xl font-bold text-gray-900">Personal Information</h3>
+                  </div> 
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Full Name <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          required
+                          type="text"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleInputChange}
+                          placeholder="Mrityunjay Kumar"
+                          className={`w-full py-2.5 pl-10 pr-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 ${
+                            errors.name ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                        />
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                      </div>
+                      {errors.name && <p className="text-red-500 text-sm mt-2">{errors.name}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Registration Number <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          required
+                          type="text"
+                          name="registrationNo"
+                          value={formData.registrationNo}
+                          onChange={handleInputChange}
+                          placeholder="221fa04732"
+                          className={`w-full py-2.5 pl-10 pr-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 ${
+                            errors.registrationNo ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                        />
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                        </svg>
+                      </div>
+                      {errors.registrationNo && <p className="text-red-500 text-sm mt-2">{errors.registrationNo}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Email Address <span className="text-gray-400">(Optional)</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          placeholder="example@gmail.com"
+                          className={`w-full py-2.5 pl-10 pr-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 ${
+                            errors.email ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                        />
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      {errors.email && <p className="text-red-500 text-sm mt-2">{errors.email}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Password <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          required
+                          type="password"
+                          name="password"
+                          value={formData.password}
+                          onChange={handleInputChange}
+                          placeholder="••••••••"
+                          className={`w-full pr-3 py-2.5 pl-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 ${
+                            errors.password ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                        />
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                      </div>
+                      {errors.password && <p className="text-red-500 text-sm mt-2">{errors.password}</p>}
+                    </div>
+                  </div>
                 </div>
-
-                {/* Email (Optional) */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Email Address <span className="text-gray-400">(Optional)</span>
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    placeholder="Enter email address"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                  />
+                <div className="w-full mb-10">
+                  <div className="flex items-center mb-2">
+                    <h3 className="text-xl font-bold text-gray-900">Academic Information</h3>
+                  </div>
+                  <div className=" grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Batch <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          required
+                          name="batch"
+                          value={formData.batch}
+                          onChange={handleInputChange}
+                          className={`w-full pr-3 py-2.5 pl-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 appearance-none ${
+                            errors.batch ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                          disabled={loading.batches}
+                        >
+                          <option value="">Select Batch</option>
+                          {dropdownData.batches.map(batch => (
+                            <option key={batch.id} value={batch.id}>
+                              {batch.batchName}
+                            </option>
+                          ))}
+                        </select>
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <svg className="w-5 h-5 text-gray-400 absolute right-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                      {errors.batch && <p className="text-red-500 text-sm mt-2">{errors.batch}</p>}
+                      {loading.batches && <p className="text-blue-500 text-sm mt-2 animate-pulse">Loading batches...</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Program <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          required
+                          name="program"
+                          value={formData.program}
+                          onChange={handleInputChange}
+                          className={`w-full pr-3 py-2.5 pl-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 appearance-none ${
+                            errors.program ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                          disabled={loading.programs || !formData.batch}
+                        >
+                          <option value="">Select Program</option>
+                          {dropdownData.programs.map(program => (
+                            <option key={program.courseId} value={program.courseId}>
+                              {program.courseName}
+                            </option>
+                          ))}
+                        </select>
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                        <svg className="w-5 h-5 text-gray-400 absolute right-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                      {errors.program && <p className="text-red-500 text-sm mt-2">{errors.program}</p>}
+                      {loading.programs && <p className="text-blue-500 text-sm mt-2 animate-pulse">Loading programs...</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Discipline <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          required
+                          name="discipline"
+                          value={formData.discipline}
+                          onChange={handleInputChange}
+                          className={`w-full pr-3 py-2.5 pl-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 appearance-none ${
+                            errors.discipline ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                          disabled={!formData.program || loading.disciplines}
+                        >
+                          <option value="">Select Discipline</option>
+                          {dropdownData.disciplines.map(discipline => (
+                            <option key={discipline.branchId} value={discipline.branchId}>
+                              {discipline.branchName}
+                            </option>
+                          ))}
+                        </select>
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <svg className="w-5 h-5 text-gray-400 absolute right-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                      {errors.discipline && <p className="text-red-500 text-sm mt-2">{errors.discipline}</p>}
+                      {loading.disciplines && <p className="text-blue-500 text-sm mt-2 animate-pulse">Loading disciplines...</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Semester <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          required
+                          name="semester"
+                          value={formData.semester}
+                          onChange={handleInputChange}
+                          className={`w-full pr-3 py-2.5 pl-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 appearance-none ${
+                            errors.semester ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                          disabled={!formData.discipline || loading.semesters}
+                        >
+                          <option value="">Select Semester</option>
+                          {dropdownData.semesters.map(semester => (
+                            <option key={semester.semesterId} value={semester.semesterId}>
+                              {semester.semesterName}
+                            </option>
+                          ))}
+                        </select>
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <svg className="w-5 h-5 text-gray-400 absolute right-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                      {errors.semester && <p className="text-red-500 text-sm mt-2">{errors.semester}</p>}
+                      {loading.semesters && <p className="text-blue-500 text-sm mt-2 animate-pulse">Loading semesters...</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+                        Section <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          required
+                          name="section"
+                          value={formData.section}
+                          onChange={handleInputChange}
+                          className={`w-full pr-3 py-2.5 pl-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 appearance-none ${
+                            errors.section ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                          disabled={!formData.batch || !formData.semester || loading.sections}
+                        >
+                          <option value="">Select Section</option>
+                          {dropdownData.sections.map(section => (
+                            <option key={section.id} value={section.id}>
+                              {section.sectionName}
+                            </option>
+                          ))}
+                        </select>
+                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <svg className="w-5 h-5 text-gray-400 absolute right-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                      {errors.section && <p className="text-red-500 text-sm mt-2">{errors.section}</p>}
+                      {loading.sections && <p className="text-blue-500 text-sm mt-2 animate-pulse">Loading sections...</p>}
+                    </div>
+                  </div>
                 </div>
-
-                {/* Password */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Password <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    placeholder="Create password"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                  />
-                </div>
-
-                {/* Confirm Password */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Confirm Password <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleInputChange}
-                    placeholder="Confirm your password"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                  />
-                </div>
-
-                {/* Program Dropdown */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Program <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="program"
-                    value={formData.program}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                    disabled={loading.programs}
-                  >
-                    <option value="">Select Program</option>
-                    {dropdownData.programs.map(program => (
-                      <option key={program._id || program.id} value={program._id || program.id}>
-                        {program.name || program.programName}
-                      </option>
-                    ))}
-                  </select>
-                  {loading.programs && <p className="text-sm text-gray-500 mt-1">Loading programs...</p>}
-                </div>
-
-                {/* Discipline Dropdown */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Discipline <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="discipline"
-                    value={formData.discipline}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                    disabled={!formData.program || loading.disciplines}
-                  >
-                    <option value="">Select Discipline</option>
-                    {dropdownData.disciplines.map(discipline => (
-                      <option key={discipline._id || discipline.id} value={discipline._id || discipline.id}>
-                        {discipline.name || discipline.branchName}
-                      </option>
-                    ))}
-                  </select>
-                  {loading.disciplines && <p className="text-sm text-gray-500 mt-1">Loading disciplines...</p>}
-                </div>
-
-                {/* Semester Dropdown */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Semester <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="semester"
-                    value={formData.semester}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                    disabled={!formData.discipline || loading.semesters}
-                  >
-                    <option value="">Select Semester</option>
-                    {dropdownData.semesters.map(semester => (
-                      <option key={semester._id || semester.id} value={semester._id || semester.id}>
-                        {semester.name || semester.semesterName || `Semester ${semester.number}`}
-                      </option>
-                    ))}
-                  </select>
-                  {loading.semesters && <p className="text-sm text-gray-500 mt-1">Loading semesters...</p>}
-                </div>
-
-                {/* Batch Dropdown */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Batch <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="batch"
-                    value={formData.batch}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                    disabled={loading.batches}
-                  >
-                    <option value="">Select Batch</option>
-                    {dropdownData.batches.map(batch => (
-                      <option key={batch._id || batch.id} value={batch._id || batch.id}>
-                        {batch.name || batch.batchName || `Batch ${batch.year}`}
-                      </option>
-                    ))}
-                  </select>
-                  {loading.batches && <p className="text-sm text-gray-500 mt-1">Loading batches...</p>}
-                </div>
-
-                {/* Section Dropdown */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Section <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="section"
-                    value={formData.section}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300"
-                    required
-                    disabled={!formData.batch || loading.sections}
-                  >
-                    <option value="">Select Section</option>
-                    {dropdownData.sections.map(section => (
-                      <option key={section._id || section.id} value={section._id || section.id}>
-                        {section.name || section.sectionName || `Section ${section.code}`}
-                      </option>
-                    ))}
-                  </select>
-                  {loading.sections && <p className="text-sm text-gray-500 mt-1">Loading sections...</p>}
-                </div>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-6"
-                >
-                  Register Now
-                </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-1/2 group relative inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl disabled:opacity-70 disabled:cursor-not-allowed">
+                    {isSubmitting ? (
+                      <>
+                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Creating Account...
+                      </>
+                    ) : (
+                      <>
+                        <span>Create Student Account</span>
+                        <svg className="w-5 h-5 ml-3 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                      </>
+                    )}
+                  </button>
               </form>
-
-              {/* Mandatory Fields Note */}
-              <div className="mt-4 text-center">
-                <p className="text-sm text-gray-500">
-                  <span className="text-red-500">*</span> indicates mandatory fields
-                </p>
-              </div>
+              <div className='-mt-6 mb-10'>Already have an account? <Link to={'/login-model'}>signIn</Link></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-};
+)};
 
 export default RegistrationPage;

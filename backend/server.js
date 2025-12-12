@@ -25,6 +25,8 @@ const deleteSubTopicRouter = require('./Routes/delete'); // Import the DeleteSub
 
 //admin routes
 const adminRouter = require('./Routes/admin'); // Import the Admin router
+const facultyRoute = require('./Routes/faculty');
+const studentRouter = require('./Routes/student');
 
 // drag and drop routes
 const dragAndDropRouter = require('./Routes/drag-and-drop'); // Import the DragAndDrop
@@ -60,6 +62,12 @@ app.use("/api/delete/", deleteSubTopicRouter); // Mount the delete subtopic rout
 //=========================================
 // add new admin
 app.use("/api/admin/", adminRouter); // Mount the admin router
+//=========================================
+// faculty route
+app.use("/api/faculty/", facultyRoute); 
+//=========================================
+// student route
+app.use("/api/student/", studentRouter);
 //=========================================
 // add drag and drop functionality
 app.use("/api/drag-and-drop/", dragAndDropRouter); // Mount the drag and drop

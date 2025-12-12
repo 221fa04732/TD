@@ -25,7 +25,6 @@ function StudentIndex({isLoggedIn}) {
         <Routes>
           <Route path="/" element={<Home username={userState}/>} />
           <Route path="/explore-material" element={<ExploreMaterial username={userState} />} />
-          <Route path="/view-course" element={<Home />} />
           <Route path="/logout" element={<Logout />} />   
         </Routes>
         <Outlet />

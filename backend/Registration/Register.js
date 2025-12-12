@@ -9,11 +9,11 @@ require("dotenv").config(); // For environment variables
 const JWT_SECRET = process.env.JWT_SECRET || "deepak";
 // User Registration
 router.post("/register", async (req, res) => {
-  const { name, email, username, password, role } = req.body;
+  const { batch, discipline, email, name, password, program, registrationNo, section, semester} = req.body;
   try {
     // Step 1: Check if username already exists
-    const checkQuery = "SELECT * FROM users WHERE username = ?";
-    db.query(checkQuery, [username], async (err, results) => {
+    const checkQuery = "SELECT * FROM students WHERE regNo = ?";
+    db.query(checkQuery, [registrationNo], async (err, results) => {
       if (err) {
         console.error("Error checking existing user:", err);
         return res.status(500).json({ message: "Server error" });
@@ -28,11 +28,11 @@ router.post("/register", async (req, res) => {
 
       // Step 3: Insert the user
       const insertQuery =
-        "INSERT INTO users (name, email, username, password, role) VALUES (?, ?, ?, ?, ?)";
+        "INSERT INTO students (regNo, name, password, email, program, descipline, semester, batch, section) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
       db.query(
         insertQuery,
-        [name, email, username, hashedPassword, role],
-        (err) => {
+        [registrationNo, name, hashedPassword, email, program, discipline, semester, batch, section],
+        (err) => {  
           if (err) {
             console.error("Error inserting user:", err);
             return res.status(500).json({ message: "Registration failed" });
@@ -157,7 +157,7 @@ const authenticateToken = (req, res, next) => {
 
 // Protected route
 router.get('/protected', authenticateToken, (req, res) => {
-  res.json({ message: `Welcome, ${req.user.username}!`, user: req.user });
+  res.json({ message: `Welcome, ${req.user.username}!, user: req.user` });
 });
 
 module.exports = router;
