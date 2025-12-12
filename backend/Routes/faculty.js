@@ -99,7 +99,7 @@ router.get("/chapter/:id", async (req, res) => {
 });
 
 router.post('/reorder-chapters', async(req, res)=>{
-    const { classroomId, chapterOrder } = req.body;
+    const { chapterOrder } = req.body;
     try{
         await db.query("START TRANSACTION");
         for (let i = 0; i < chapterOrder.length; i++) {
@@ -108,6 +108,83 @@ router.post('/reorder-chapters', async(req, res)=>{
         await db.query("COMMIT");
         res.status(200).json({
             message: "chapter reordered sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.get("/topic/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM topic WHERE chapterId = ? ORDER BY sequence ASC`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.post('/addTopic', async(req, res)=>{
+    const { chapterId, sequence, topicName } = req.body;
+    try{
+        await db.query('INSERT INTO topic (chapterId, topicName, sequence) VALUES (?, ?, ?)', [chapterId, topicName, sequence]);
+        res.status(200).json({
+            message: "topic added sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.post('/reorder-topic', async(req, res)=>{
+    const { topicOrder } = req.body;
+    try{
+        await db.query("START TRANSACTION");
+        for (let i = 0; i < topicOrder.length; i++) {
+            await db.query("UPDATE topic SET sequence = ? WHERE id = ? ", [i+1, topicOrder[i]]);
+        }
+        await db.query("COMMIT");
+        res.status(200).json({
+            message: "topic reordered sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.post('/updateTopic', async(req, res)=>{
+    const { TopicId, topicName } = req.body;
+    try{
+        await db.query('UPDATE topic SET topicName = ? WHERE id = ?', [topicName, TopicId]);
+        res.status(200).json({
+            message: "topic updated sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.delete('/deleteTopic/:id', async(req, res)=>{
+    const { id } = req.params;
+    try{
+        await db.query('DELETE FROM topic WHERE id = ?', [id]);
+        res.status(200).json({
+            message: "topic deleted sucessfully"
         })
     }
     catch(e){
