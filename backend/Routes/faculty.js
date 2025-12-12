@@ -194,4 +194,81 @@ router.delete('/deleteTopic/:id', async(req, res)=>{
     }
 })
 
+router.get("/subtopic/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM subtopic WHERE topicId = ? ORDER BY sequence ASC`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.post('/addSubtopic', async(req, res)=>{
+    const { topicId, subtopicName, sequence } = req.body;
+    try{
+        await db.query('INSERT INTO subtopic (topicId, subtopicName, sequence) VALUES (?, ?, ?)', [topicId, subtopicName, sequence]);
+        res.status(200).json({
+            message: "subtopic added sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.post('/reorder-subtopic', async(req, res)=>{
+    const { subtopicOrder } = req.body;
+    try{
+        await db.query("START TRANSACTION");
+        for (let i = 0; i < subtopicOrder.length; i++) {
+            await db.query("UPDATE subtopic SET sequence = ? WHERE id = ? ", [i+1, subtopicOrder[i]]);
+        }
+        await db.query("COMMIT");
+        res.status(200).json({
+            message: "subtopic reordered sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.post('/updateSubtopic', async(req, res)=>{
+    const { subtopicId, subtopicName } = req.body;
+    try{
+        await db.query('UPDATE subtopic SET subtopicName = ? WHERE id = ?', [subtopicName, subtopicId]);
+        res.status(200).json({
+            message: "subtopic updated sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.delete('/deleteSubtopic/:id', async(req, res)=>{
+    const { id } = req.params;
+    try{
+        await db.query('DELETE FROM subtopic WHERE id = ?', [id]);
+        res.status(200).json({
+            message: "subtopic deleted sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
 module.exports = router;
