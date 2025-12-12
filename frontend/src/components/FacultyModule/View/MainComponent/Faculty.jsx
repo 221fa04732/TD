@@ -6,7 +6,7 @@ import Logout from "../../../Registration/Logout";
 import LiveChannel from "./LiveChannel";
 import LiveChannelTime from "./LiveChannelTime";
 
-import UpdateTopic from "./Update/UpdateTopic";
+import UpdateChapter from "./Update/UpdateChapter";
 import ExploreMaterial from "../../../StudentModule/View/MainComponent/ExploreMaterial";
 import LoadingSpinner from "../SubComponent/LoadingSpinner";
 import ErrorMessage from "../SubComponent/ErrorMessage";
@@ -55,8 +55,7 @@ function Faculty({ isLoggedIn }) {
           <Route path="/update" element={<UpdateCourse />} />
           <Route path="/livechannel" element={<LiveChannel />} />
           <Route path="/livechanneltime" element={<LiveChannelTime />} />
-
-          <Route path="/update-topic" element={<UpdateTopic />} />
+          <Route path="/update/:id" element={<UpdateChapter />} />
           <Route path="/addQuestion" element={<QuestionInsertion />}/>
           <Route path="/fetch-subject-for-question" element={<FetchSubject />} />
           <Route path="/live-channel-program-guide" element={<LiveChannelProgramGuide />} />

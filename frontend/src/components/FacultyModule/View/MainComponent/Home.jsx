@@ -15,7 +15,6 @@ const Home = () => {
 
   const fetchClassroom = async () => {
     if (!facultyId) return;
-    
     setClassroomLoading(true);
     try {
       const res = await axios.get(`http://localhost:5000/api/faculty/classroom/${facultyId}`);
@@ -75,21 +74,12 @@ const Home = () => {
             </div>
           </div>
         </div>
-
-        {/* Assigned Classes Section */}
         <section>
-          <div className="flex items-end justify-between mb-6">
+          <div className="flex items-end justify-between mb-2">
             <div className="flex flex-col justify-center items-start">
               <h2 className="text-2xl font-bold text-slate-900">My Assigned Classes</h2>
-              <p className="text-slate-600">Subjects and sections you are currently teaching</p>
             </div>
-            {classRoom.length > 0 && (
-              <span className="inline-flex items-center rounded-full bg-indigo-100 px-4 py-1 text-sm font-medium text-indigo-800">
-                {classRoom.length} Active {classRoom.length === 1 ? 'Class' : 'Classes'}
-              </span>
-            )}
           </div>
-
           {classroomLoading ? (
             <div className="text-center py-12">
               <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -111,8 +101,8 @@ const Home = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {classRoom.map((item) => (
                 <div
-                  key={item.id}
-                  className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all duration-300"
+                  key={item.classroomId}
+                  className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all duration-300 hover:translate-y-2"
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
@@ -121,7 +111,7 @@ const Home = () => {
                       </svg>
                     </div>
                     <Link
-                      to={`/facultyindex/classroom/${item.id}`}
+                      to={`/facultyindex/update/${item.classroomId}`}
                       className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
                     >
                       Manage
