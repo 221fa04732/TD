@@ -215,7 +215,7 @@ export default function UpdateChapter(){
                                 ref={dragProvided.innerRef}
                                 {...dragProvided.draggableProps}
                                 className="flex flex-col items-center justify-center py-3 transition-colors duration-150">
-                                <div className="w-full flex items-center justify-between pl-4">
+                                <div className="w-full flex items-center justify-between px-3">
                                   <div className="flex items-center">
                                     <div
                                       {...dragProvided.dragHandleProps}

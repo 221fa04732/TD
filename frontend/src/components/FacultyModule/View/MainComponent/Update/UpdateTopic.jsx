@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
 import axios from "axios"
-import ErrorPage from '../../../../OtherComponent/Error'
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import UpdateSubTopic from "./UpdateSubTopic"
 import SpinnerLoader from "../../../../OtherComponent/SpinnerLoader"
+import ComponentError from "../../../../OtherComponent/ComponentError";
 
 export default function UpdateTopic({chapterId}){
 
@@ -111,7 +110,7 @@ export default function UpdateTopic({chapterId}){
     }
 
     if(error){
-        return(<ErrorPage />)
+        return(<ComponentError />)
     }
 
     return(
@@ -119,7 +118,7 @@ export default function UpdateTopic({chapterId}){
         <div className="mx-auto w-full mt-6">
             <div className="bg-white rounded-2xl  border border-slate-200 overflow-hidden">
             <div className="p-4">
-                <div className="mb-6 bg-yellow-50 rounded-xl py-2 px-6 border border-slate-200">
+                <div className="bg-yellow-50 rounded-xl py-2 px-6 border border-slate-200">
                 <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">New Topic
                 </h3>
                 <div className="flex flex-col gap-4 sm:flex-row">
@@ -174,9 +173,8 @@ export default function UpdateTopic({chapterId}){
                                 <div
                                 ref={dragProvided.innerRef}
                                 {...dragProvided.draggableProps}
-                                className="flex flex-col items-center justify-center px-6 py-3 transition-colors duration-150"
-                                >
-                                <div className="w-full flex items-center justify-between">
+                                className="flex flex-col items-center justify-center py-3 transition-colors duration-150">
+                                <div className="w-full flex items-center justify-between px-3">
                                     <div className="flex items-center">
                                     <div
                                       {...dragProvided.dragHandleProps}
@@ -208,7 +206,7 @@ export default function UpdateTopic({chapterId}){
                                         <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                         </svg>
-                                        View topic
+                                        View subtopic
                                     </button>
                                     <button
                                         className="inline-flex items-center justify-center rounded-lg border border-purple-500 bg-white px-4 py-2 text-xs font-semibold text-purple-600 transition-all duration-200 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:ring-opacity-50"
@@ -233,18 +231,16 @@ export default function UpdateTopic({chapterId}){
                                     </button>
                                   </div>
                                 </div>
-                                {openChapterId.map((items)=> items === t.id && (
-                                    <UpdateSubTopic key={`sub-${t.id}`} topicId={t.id} />
-                                ))}
+                                <div className="w-full ml-6">
+                                    {openChapterId.map((items)=> items === t.id && (
+                                        <UpdateSubTopic key={`sub-${t.id}`} topicId={t.id} />
+                                    ))}
                                 </div>
-                            )}
-                            </Draggable>
-                        ))}
+                                </div>)}
+                            </Draggable>))}
                         {provided.placeholder}
-                        </div>
-                    )}
-                    </div>
-                )}
+                        </div>)}
+                    </div>)}
                 </Droppable>
             </div>
         </DragDropContext>

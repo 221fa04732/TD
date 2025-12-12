@@ -15,6 +15,7 @@ import QuestionInsertion from "../../../Assessment/UploadQuestion/QuestionInsert
 import FetchSubject from "../../../Assessment/UploadQuestion/FetchSubject";
 import LiveChannelProgramGuide from "./LiveChannelProgramGuide";
 import UpdateFacultyProfile from "./UpdateFacultyProfile";
+import AddContent from "./Update/AddContent";
 
 function Faculty({ isLoggedIn }) {
   const [userState, setUserState] = useState(null);
@@ -56,6 +57,7 @@ function Faculty({ isLoggedIn }) {
           <Route path="/livechannel" element={<LiveChannel />} />
           <Route path="/livechanneltime" element={<LiveChannelTime />} />
           <Route path="/update/:id" element={<UpdateChapter />} />
+          <Route path='/addContent/:id' element={<AddContent />} />
           <Route path="/addQuestion" element={<QuestionInsertion />}/>
           <Route path="/fetch-subject-for-question" element={<FetchSubject />} />
           <Route path="/live-channel-program-guide" element={<LiveChannelProgramGuide />} />
