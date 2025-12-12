@@ -186,14 +186,14 @@ const AdminDashboard = () => {
         <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
             {stats.map((stat, index) => (
-              <div key={index} className="rounded-lg shadow-sm border border-gray-200 bg-blue-50 hover:bg-white hover:scale-105 px-4 pt-4">
+              <div key={index} className="rounded-lg shadow-sm border border-gray-200 bg-blue-50 hover:bg-white hover:scale-105 px-4 pt-3">
                 <div className="h-full flex items-start justify-between">
                   <div className='h-full flex flex-col justify-between items-between'> 
                     <p className="text-gray-500 text-sm font-medium">{stat.title}</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
+                    <p className="text-lg font-bold text-gray-900">{stat.value}</p>
                   </div>
-                  <div className={`${stat.color} w-12 h-12 rounded-lg flex items-center justify-center`}>
-                    <FontAwesomeIcon icon={stat.icon} className="text-white w-6 h-6" />
+                  <div className={`${stat.color} w-8 h-8 rounded-lg flex items-center justify-center`}>
+                    <FontAwesomeIcon icon={stat.icon} className="text-white w-4 h-4" />
                   </div>
                 </div>
               </div>
