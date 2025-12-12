@@ -113,6 +113,7 @@ export default function UpdateChapter(){
         } 
         catch (err) {
             alert("Could not save new order. Restoring server state.");
+            await fetchAllChapter();
         }
     };
 
@@ -159,8 +160,8 @@ export default function UpdateChapter(){
                 <h2 className="text-xl font-bold text-blue-600">Manage Chapter</h2>
             </div>
             <div className="p-4">
-                <div className="mb-6 bg-slate-50 rounded-xl py-2 px-6 border border-slate-200">
-                <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">Add New Chapter
+                <div className="bg-blue-50 rounded-xl py-2 px-6 border border-slate-200">
+                <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">New Chapter
                 </h3>
                 <div className="flex flex-col gap-4 sm:flex-row">
                     <div className="flex-1">
@@ -192,7 +193,7 @@ export default function UpdateChapter(){
               </div>
             </div>
             <DragDropContext onDragEnd={handleDragEnd}>
-                <div>
+                <div className="ml-6 mb-6">
                 <Droppable droppableId="chapters-droppable" direction="vertical" type="CHAPTER">
                 {(provided) => (
                     <div
@@ -206,20 +207,28 @@ export default function UpdateChapter(){
                         <p className="text-slate-400 text-sm mt-1">Add your first chapter</p>
                         </div>
                     ) : (
-                        <ul className="divide-y divide-slate-200">
+                        <div className="divide-y divide-slate-200">
                         {chapters.map((chapter, index) => (
                             <Draggable key={chapter.id} draggableId={`chapter-${chapter.id}`} index={index}>
                             {(dragProvided, dragSnapshot) => (
-                                <li
+                                <div
                                 ref={dragProvided.innerRef}
                                 {...dragProvided.draggableProps}
-                                {...dragProvided.dragHandleProps}
-                                className="flex flex-col items-center justify-center px-6 py-3 hover:bg-slate-50 transition-colors duration-150"
-                                >
-                                <div className="w-full flex items-center justify-between">
-                                    <div className="flex items-center">
-                                    <div className="bg-purple-100 p-2 rounded-lg mr-4">
+                                className="flex flex-col items-center justify-center py-3 transition-colors duration-150">
+                                <div className="w-full flex items-center justify-between pl-4">
+                                  <div className="flex items-center">
+                                    <div
+                                      {...dragProvided.dragHandleProps}
+                                      className="w-6 h-6 rounded-full bg-blue-300 mr-4 flex items-center justify-center cursor-grab"
+                                      aria-hidden>
+                                      <svg className="w-3 h-3 text-gray-600" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="2" cy="2" r="1" fill="currentColor"/>
+                                        <circle cx="6" cy="2" r="1" fill="currentColor"/>
+                                        <circle cx="2" cy="6" r="1" fill="currentColor"/>
+                                        <circle cx="6" cy="6" r="1" fill="currentColor"/>
+                                      </svg>
                                     </div>
+
                                     <div>
                                         <span className="text-sm font-semibold text-slate-800 block">
                                         {`Chapter ${index + 1} - ${chapter.chapterName}`}
@@ -263,15 +272,17 @@ export default function UpdateChapter(){
                                     </button>
                                   </div>
                                 </div>
-                                {openChapterId.map((items)=> items === chapter.id && (
-                                    <UpdateTopic />
-                                ))}
-                                </li>
+                                <div className="w-full ml-6">
+                                    {openChapterId.map((items)=> items === chapter.id && (
+                                        <UpdateTopic chapterId={chapter.id} />
+                                    ))}
+                                </div>
+                            </div>
                             )}
                             </Draggable>
                         ))}
                         {provided.placeholder}
-                        </ul>
+                        </div>
                     )}
                     </div>
                 )}

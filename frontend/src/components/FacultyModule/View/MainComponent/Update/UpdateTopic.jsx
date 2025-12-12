@@ -1,961 +1,254 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { useLocation, useNavigate } from "react-router-dom";
-import "../../../Css/ShowAllTopicAndSubtopic.css";
-import LinkEditor from "./LinkEditor"; // Adjust path as needed
-import ChapterContents from "./ChapterContents"; // Adjust the path if needed
-import TwoColumnPageForFaculty from "./TwoColumnPageForFaculty"; // Adjust the path if needed
-import TwoColumnPage from "../../../../StudentModule/View/MainComponent/ExploreMaterial/TwoColumnPage"; // Adjust the path if needed
-import DeleteConfirmModal from "./ConfirmDeleteModal"; // Adjust the path if needed
+import { useEffect, useState } from "react"
+import { useParams } from "react-router-dom"
+import axios from "axios"
+import ErrorPage from '../../../../OtherComponent/Error'
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import UpdateSubTopic from "./UpdateSubTopic"
+import SpinnerLoader from "../../../../OtherComponent/SpinnerLoader"
 
-const UpdateTopic = () => {
-  const location = useLocation();
-  const { course, branch, semester, subject } = location.state || {};
-  const [username, setUsername] = useState("");
-  const [subTopicData, setSubTopicData] = useState(null);
-  const [chapters, setChapters] = useState([]);
-  const [topics, setTopics] = useState({});
-  const [subtopics, setSubtopics] = useState({});
-  const [selectedSubtopicId, setSelectedSubtopicId] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [editingChapterId, setEditingChapterId] = useState(null);
-  const [editedChapterTitle, setEditedChapterTitle] = useState("");
-  const [editingTopicId, setEditingTopicId] = useState(null);
-  const [editedTopicTitle, setEditedTopicTitle] = useState("");
-  const [editingSubtopicId, setEditingSubtopicId] = useState(null);
-  const [editedSubtopicTitle, setEditedSubtopicTitle] = useState("");
-  const [topicId, setTopicId] = useState(null);
+export default function UpdateTopic({chapterId}){
 
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleteSubtopicModalInfo, setDeleteSubtopicModalInfo] = useState({
-    open: false,
-    topicId: null,
-    subtopicId: null,
-  });
+    const [loader, setLoader] = useState(true)
+    const [error, setError] = useState(false)
+    const [topicName, setTopicName] = useState("") 
+    const [topic, setTopic] = useState([])
+    const [openChapterId, setOpenChapterId] = useState([])
+    const [updateTopicId, setUpdateTopicId] = useState(null)
 
-  const [deleteTopicModalInfo, setDeleteTopicModalInfo] = useState({
-    open: false,
-    topicId: null,
-  });
-
-  const [deleteChapterModalInfo, setDeleteChapterModalInfo] = useState({
-    open: false,
-    chapterId: null,
-  });
-
-  const [previewMode, setPreviewMode] = useState(false);
-  const [globalPreview, setGlobalPreview] = useState(false);
-
-  // For editing links
-  const [levels, setLevels] = useState({
-    basic: [],
-    medium: [],
-    advanced: [],
-  });
-  const [nptelVideos, setNptelVideos] = useState([]);
-  const [videoNames, setVideoNames] = useState([]);
-
-  // Input states
-  const [chapterInputs, setChapterInputs] = useState({});
-  const [topicInputs, setTopicInputs] = useState({});
-  const [subtopicInputs, setSubtopicInputs] = useState({});
-  const [subjectName, setSubjectName] = useState("");
-
-  useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem("userState"));
-    setUsername(storedUser?.username || "");
-  }, []);
-  // Fetch subject name
-  useEffect(() => {
-    axios
-      .get(`http://localhost:5000/api/subject-name/${subject}`)
-      .then((response) => {
-        setSubjectName(response.data[0]?.subjectName || "");
-      });
-  }, [subject]);
-
-  // Fetch initial data
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!subject) return;
-
-      try {
-        setLoading(true);
-
-        // Fetch chapters
-        const chaptersRes = await axios.get(
-          `http://localhost:5000/api/chapter/${subject}`
-        );
-        const chaptersList = chaptersRes.data.chapter || [];
-        setChapters(chaptersList);
-
-        // Fetch topics
-        const topicsData = {};
-        const topicInputsData = {};
-        for (const chapter of chaptersList) {
-          const topicsRes = await axios.get(
-            `http://localhost:5000/api/topics/${chapter.id}`
-          );
-          topicsData[chapter.id] = topicsRes.data.topics || [];
-          topicInputsData[chapter.id] = "";
+    const fetchAllTopic = async()=>{
+        try{
+            const res = await axios.get(`http://localhost:5000/api/faculty/topic/${chapterId}`)
+            setTopic(res.data.result)
         }
-        setTopics(topicsData);
-        setTopicInputs(topicInputsData);
-
-        // Fetch subtopics
-        const subtopicsData = {};
-        const subtopicInputsData = {};
-        const subtopicFetchPromises = [];
-
-        for (const chapter of chaptersList) {
-          for (const topic of topicsData[chapter.id] || []) {
-            const fetch = axios
-              .get(`http://localhost:5000/api/subtopics/${topic.id}`)
-              .then((res) => {
-                subtopicsData[topic.id] = res.data || [];
-                subtopicInputsData[topic.id] = "";
-              })
-              .catch((err) => {
-                console.error(
-                  `Error fetching subtopics for topic ${topic.id}:`,
-                  err
-                );
-                subtopicsData[topic.id] = [];
-                subtopicInputsData[topic.id] = "";
-              });
-
-            subtopicFetchPromises.push(fetch);
-          }
+        catch(e){
+            setError(true)
         }
-
-        await Promise.all(subtopicFetchPromises);
-        setSubtopics(subtopicsData);
-        setSubtopicInputs(subtopicInputsData);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [subject]);
-
-  // Fetch NPTEL video names
-  useEffect(() => {
-    const fetchVideoNames = async () => {
-      try {
-        const response = await axios.get(
-          `http://localhost:5000/api/nptelvideos/${subject}`
-        );
-        setVideoNames(response.data[0] || []);
-      } catch (error) {
-        console.error("Error fetching video names:", error);
-      }
-    };
-
-    if (subject) {
-      fetchVideoNames();
-    }
-  }, [subject]);
-
-  // Fetch links when subtopic is selected
-  useEffect(() => {
-    if (selectedSubtopicId) {
-      // Fetch links for preview mode
-      axios
-        .get(`http://localhost:5000/api/content/${selectedSubtopicId}`)
-        .then((response) => {
-          const grouped = groupContentBySubTopicAndLevel(response.data);
-          setSubTopicData(grouped[selectedSubtopicId]);
-        })
-        .catch((error) => console.error("Error fetching content:", error));
-
-      // Fetch links for editor
-      axios
-        .get(`http://localhost:5000/api/links/${selectedSubtopicId}`)
-        .then((response) => {
-          const data = response.data || [];
-          const categorizedLinks = { basic: [], medium: [], advanced: [] };
-
-          data.forEach((link) => {
-            if (categorizedLinks[link.level]) {
-              categorizedLinks[link.level].push({
-                id: link.id,
-                title: link.title,
-                link: link.link,
-                description: link.description,
-                rating: link.rating,
-              });
-            }
-          });
-
-          setLevels(categorizedLinks);
-        })
-        .catch((error) => console.error("Error fetching links:", error));
-
-      // Fetch NPTEL videos
-      axios
-        .get(`http://localhost:5000/api/videos?subTopic=${selectedSubtopicId}`)
-        .then((response) => {
-          const data = response.data || [[], [], [], [], [], []];
-          setNptelVideos(data);
-        })
-        .catch(() => setNptelVideos([]));
-    }
-  }, [selectedSubtopicId]);
-
-  // Helper function to group content for ChapterContent component
-  const groupContentBySubTopicAndLevel = (content) => {
-    const grouped = {};
-    content.forEach((item) => {
-      if (!grouped[item.subTopicId]) {
-        grouped[item.subTopicId] = {
-          title: `SubTopic: ${item.subTopicId}`,
-          levels: { basic: [], medium: [], advanced: [] },
-        };
-      }
-      grouped[item.subTopicId].levels[item.level]?.push(item);
-    });
-    return grouped;
-  };
-
-  // Chapter CRUD operations
-  const handleAddChapter = async () => {
-    const newChapterName = chapterInputs["new"];
-    if (!newChapterName?.trim()) return;
-
-    try {
-      const response = await axios.post(
-        "http://localhost:5000/api/add-chapter/add-chapter",
-        {
-          subjectId: subject,
-          courseId: course,
-          branchId: branch,
-          semesterId: semester,
-          chapterName: newChapterName,
+        finally{
+            setLoader(false)
         }
-      );
-
-      const newChapter = {
-        id: response.data.chapter.id,
-        chapter: response.data.chapter.chapterName,
-      };
-
-      setChapters([...chapters, newChapter]);
-      setTopics({ ...topics, [newChapter.id]: [] });
-      setChapterInputs({ ...chapterInputs, new: "" });
-    } catch (error) {
-      console.error("Error adding chapter:", error);
     }
-  };
 
-  const handleDeleteChapter = async (chapterId, password) => {
-    try {
-      if (!username) {
-        alert("Username not available. Please login again.");
-        return;
-      }
-
-      if (!password) {
-        alert("Password is required.");
-        return;
-      }
-
-      const res = await axios.post(
-        "http://localhost:5000/api/verify-password",
-        {
-          username,
-          password,
+    const handleAddTopic = async()=>{
+        try{
+            const res = await axios.post(`http://localhost:5000/api/faculty/addTopic`,{
+                chapterId : chapterId,
+                topicName: topicName,
+                sequence : topic.length+1
+            })
+            alert("added sucessfully")
+            setTopicName('')
         }
-      );
-
-      if (!res.data.success) {
-        alert(res.data.message || "Password is incorrect.");
-        return;
-      }
-
-      const deleteRes = await axios.delete(
-        `http://localhost:5000/api/delete/delete-chapter/${chapterId}`
-      );
-      if (deleteRes.status === 200 || deleteRes.status === 204) {
-        setChapters(chapters.filter((chapter) => chapter.id !== chapterId));
-        alert("Chapter deleted successfully.");
-      } else {
-        alert("Failed to delete Chapter. Try again later.");
-      }
-      setDeleteChapterModalInfo({ open: false, chapterId: null });
-
-      const newTopics = { ...topics };
-      delete newTopics[chapterId];
-      setTopics(newTopics);
-    } catch (error) {
-      console.error("Error deleting chapter:", error);
-    }
-  };
-
-  const handleEditChapter = (chapter) => {
-    setEditingChapterId(chapter.id);
-    setEditedChapterTitle(chapter.chapter);
-  };
-
-  const handleSaveChapterEdit = async (chapterId) => {
-    if (!editedChapterTitle.trim()) return;
-
-    try {
-      await axios.put(
-        `http://localhost:5000/api/update-chapter-name/chapters/${chapterId}`,
-        { chapter: editedChapterTitle }
-      );
-
-      setChapters(
-        chapters.map((chapter) =>
-          chapter.id === chapterId
-            ? { ...chapter, chapter: editedChapterTitle }
-            : chapter
-        )
-      );
-      setEditingChapterId(null);
-    } catch (error) {
-      console.error("Error updating chapter:", error);
-    }
-  };
-
-  // Topic CRUD operations
-  const handleAddTopic = async (chapterId) => {
-    const topicName = topicInputs[chapterId];
-    if (!topicName?.trim()) return;
-
-    try {
-      const response = await axios.post(
-        "http://localhost:5000/api/add-topic/add-topic",
-        {
-          topicName,
-          chapterId,
-          subjectId: subject,
-          courseId: course,
-          branchId: branch,
-          semesterId: semester,
+        catch(e){
+            alert("Error occured")
         }
-      );
-
-      setTopics((prev) => ({
-        ...prev,
-        [chapterId]: [...(prev[chapterId] || []), response.data.topic],
-      }));
-      setTopicInputs({ ...topicInputs, [chapterId]: "" });
-    } catch (error) {
-      console.error("Error adding topic:", error);
-    }
-  };
-
-  const handleDeleteTopic = async (chapterId, topicId, password) => {
-    try {
-      if (!username) {
-        alert("Username not available. Please login again.");
-        return;
-      }
-
-      if (!password) {
-        alert("Password is required.");
-        return;
-      }
-
-      const res = await axios.post(
-        "http://localhost:5000/api/verify-password",
-        {
-          username,
-          password,
+        finally{
+            fetchAllTopic()
         }
-      );
-
-      if (!res.data.success) {
-        alert(res.data.message || "Password is incorrect.");
-        return;
-      }
-      const deleteRes = await axios.delete(
-        `http://localhost:5000/api/delete/delete-topic/${topicId}`
-      );
-      if (deleteRes.status === 200 || deleteRes.status === 204) {
-        setTopics((prev) => ({
-          ...prev,
-          [chapterId]: prev[chapterId].filter((topic) => topic.id !== topicId),
-        }));
-        alert("Topic deleted successfully.");
-      } else {
-        alert("Failed to delete Topic. Try again later.");
-      }
-      setDeleteTopicModalInfo({ open: false, topicId: null });
-      const newSubtopics = { ...subtopics };
-      delete newSubtopics[topicId];
-      setSubtopics(newSubtopics);
-    } catch (error) {
-      console.error("Error deleting topic:", error);
     }
-  };
 
-  const handleEditTopic = (topicId, currentTitle) => {
-    setEditingTopicId(topicId);
-    setEditedTopicTitle(currentTitle);
-  };
-
-  const handleSaveTopicEdit = async (chapterId, topicId) => {
-    if (!editedTopicTitle.trim()) return;
-
-    try {
-      await axios.put(
-        `http://localhost:5000/api/update-topic-name/topics/${topicId}`,
-        { topic: editedTopicTitle }
-      );
-
-      setTopics((prev) => ({
-        ...prev,
-        [chapterId]: prev[chapterId].map((topic) =>
-          topic.id === topicId ? { ...topic, topic: editedTopicTitle } : topic
-        ),
-      }));
-      setEditingTopicId(null);
-    } catch (error) {
-      console.error("Error updating topic:", error);
-    }
-  };
-
-  // Subtopic CRUD operations
-  const handleAddSubtopic = async (topicId) => {
-    const subtopicName = subtopicInputs[topicId];
-    if (!subtopicName?.trim()) return;
-
-    try {
-      const response = await axios.post(
-        "http://localhost:5000/api/add-subtopic/add-subtopic",
-        { topicId, subtopicName }
-      );
-
-      setSubtopics((prev) => ({
-        ...prev,
-        [topicId]: [...(prev[topicId] || []), response.data.subtopic],
-      }));
-      setSubtopicInputs({ ...subtopicInputs, [topicId]: "" });
-    } catch (error) {
-      console.error("Error adding subtopic:", error);
-    }
-  };
-
-  // const handleDeleteSubtopic = async (topicId, subtopicId) => {
-  //   try {
-  //     await axios.delete(
-  //       `http://localhost:5000/api/delete/delete-subtopic/${subtopicId}`
-  //     );
-
-  //     setSubtopics((prev) => ({
-  //       ...prev,
-  //       [topicId]: (prev[topicId] || []).filter(
-  //         (subtopic) => subtopic.id !== subtopicId
-  //       ),
-  //     }));
-  //   } catch (error) {
-  //     console.error("Error deleting subtopic:", error);
-  //   }
-  // };
-
-  const handleDeleteSubtopic = async (topicId, subtopicId, password) => {
-    try {
-      if (!username) {
-        alert("Username not available. Please login again.");
-        return;
-      }
-
-      if (!password) {
-        alert("Password is required.");
-        return;
-      }
-
-      const res = await axios.post(
-        "http://localhost:5000/api/verify-password",
-        {
-          username,
-          password,
+    const handleUpdateTopic = async()=>{
+        try{
+            const res = await axios.post(`http://localhost:5000/api/faculty/updateTopic`,{
+                TopicId : updateTopicId,
+                topicName: topicName
+            })
+            alert("updated sucessfully")
+            setTopicName('')
+            setUpdateTopicId(null)
         }
-      );
-
-      if (!res.data.success) {
-        alert(res.data.message || "Password is incorrect.");
-        return;
-      }
-
-      const deleteRes = await axios.delete(
-        `http://localhost:5000/api/delete/delete-subtopic/${subtopicId}`
-      );
-
-      if (deleteRes.status === 200 || deleteRes.status === 204) {
-        setSubtopics((prev) => ({
-          ...prev,
-          [topicId]: (prev[topicId] || []).filter(
-            (subtopic) => subtopic.id !== subtopicId
-          ),
-        }));
-
-        alert("Subtopic deleted successfully.");
-      } else {
-        alert("Failed to delete subtopic. Try again later.");
-      }
-
-      setDeleteSubtopicModalInfo({
-        open: false,
-        topicId: null,
-        subtopicId: null,
-      });
-    } catch (error) {
-      if (error.response) {
-        alert(
-          `Error: ${error.response.data?.message || "Server error occurred."}`
-        );
-      } else if (error.request) {
-        alert("No response from server. Check your connection.");
-      } else {
-        alert("Unexpected error: " + error.message);
-      }
-
-      console.error("Error deleting subtopic:", error);
-    }
-  };
-
-  const handleEditSubtopic = (subtopicId, currentTitle) => {
-    setEditingSubtopicId(subtopicId);
-    setEditedSubtopicTitle(currentTitle);
-  };
-
-  const handleSaveSubtopicEdit = async (topicId, subtopicId) => {
-    if (!editedSubtopicTitle.trim()) return;
-
-    try {
-      await axios.put(
-        `http://localhost:5000/api/update-subtopic-name/subtopics/${subtopicId}`,
-        { subTopic: editedSubtopicTitle }
-      );
-
-      setSubtopics((prev) => ({
-        ...prev,
-        [topicId]: (prev[topicId] || []).map((subtopic) =>
-          subtopic.id === subtopicId
-            ? { ...subtopic, subTopic: editedSubtopicTitle }
-            : subtopic
-        ),
-      }));
-      setEditingSubtopicId(null);
-    } catch (error) {
-      console.error("Error updating subtopic:", error);
-    }
-  };
-
-  // Link editor functions
-  const handleDeleteLink = async (level, id) => {
-    try {
-      if (id && !String(id).startsWith("new-")) {
-        await axios.delete(`http://localhost:5000/api/delete-link/${id}`);
-      }
-
-      setLevels((prev) => ({
-        ...prev,
-        [level]: prev[level].filter((link) => String(link.id) !== String(id)),
-      }));
-    } catch (error) {
-      console.error("Error deleting link:", error);
-    }
-  };
-
-  const handleAddLink = (level) => {
-    setLevels((prev) => ({
-      ...prev,
-      [level]: [
-        ...prev[level],
-        {
-          id: `new-${Date.now()}`,
-          title: "",
-          link: "",
-          description: "",
-          rating: 0,
-        },
-      ],
-    }));
-  };
-
-  const handleDeleteNptelLink = async (index) => {
-    try {
-      const videoId = nptelVideos[0]?.[index];
-      if (videoId && !String(videoId).startsWith("new-")) {
-        await axios.delete(
-          `http://localhost:5000/api/delete/delete-nptel/${videoId}`
-        );
-      }
-
-      setNptelVideos((prev) =>
-        prev.map((arr) => arr.filter((_, i) => i !== index))
-      );
-    } catch (error) {
-      console.error("Error deleting NPTEL link:", error);
-    }
-  };
-
-  const handleAddNptelLink = () => {
-    setNptelVideos((prev) => {
-      const newVideos = prev.length > 0 ? [...prev] : [[], [], [], [], [], []];
-      const newId = `new-${Date.now()}`;
-      return [
-        [...newVideos[0], newId],
-        [...newVideos[1], ""],
-        [...newVideos[2], ""],
-        [...newVideos[3], ""],
-        [...newVideos[4], ""],
-        [...newVideos[5], ""],
-      ];
-    });
-  };
-
-  const handleChange = (e, level, index, field) => {
-    setLevels((prev) => {
-      const newLevels = { ...prev };
-      newLevels[level][index][field] = e.target.value;
-      return newLevels;
-    });
-  };
-
-  const handleNptelChange = (e, index, fieldIndex) => {
-    setNptelVideos((prev) => {
-      const newVideos = [...prev];
-      newVideos[fieldIndex][index] = e.target.value;
-      return newVideos;
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      // Update regular links
-      await axios.put(
-        `http://localhost:5000/api/update-links/${selectedSubtopicId}`,
-        { levels }
-      );
-
-      // Update NPTEL videos
-      if (nptelVideos.length > 0 && nptelVideos[0].length > 0) {
-        await axios.put(
-          `http://localhost:5000/api/update-nptel/${selectedSubtopicId}`,
-          {
-            ids: nptelVideos[0],
-            videos: nptelVideos[2],
-            titles: nptelVideos[3],
-            descriptions: nptelVideos[4],
-            levels: nptelVideos[5],
-            subTopic: selectedSubtopicId,
-            folder_path: `D:/Videos/${subjectName}`,
-          }
-        );
-      }
-
-      for (const video of vfstrVideos) {
-        const formData = new FormData();
-        formData.append("id", video.id); // ✅ SEND ID (needed for update)
-        formData.append("title", video.title);
-        formData.append("description", video.description);
-        formData.append("video", video.video);
-        formData.append("videoLevel", video.videoLevel);
-        formData.append("videoFile", video.textFile); // file may be null
-        formData.append("level", video.videoLevel);
-        formData.append("subject", subject);
-        formData.append("topicId", topicId);
-        formData.append("subTopicId", selectedSubtopicId);
-        formData.append("facultyName", video.facultyName || ""); // Optional
-
-
-        await axios.post(
-          "http://localhost:5000/api/upload-vfstr-video",
-          formData,
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
-        );
-      }
-
-      alert("Updated successfully!");
-      // setSelectedSubtopicId(null);
-    } catch (error) {
-      console.error("Error updating links:", error);
-    }
-  };
-
-  // Input handlers
-  const handleChapterInputChange = (value) => {
-    setChapterInputs({ ...chapterInputs, new: value });
-  };
-
-  const handleTopicInputChange = (chapterId, value) => {
-    setTopicInputs({ ...topicInputs, [chapterId]: value });
-  };
-
-  const handleSubtopicInputChange = (topicId, value) => {
-    setSubtopicInputs({ ...subtopicInputs, [topicId]: value });
-  };
-
-  const handlePreview = () => {
-    setGlobalPreview(true);
-  };
-
-  // handle vfstr video upload
-  const [vfstrVideos, setVfstrVideos] = useState([]);
-  const [vfstrVideoNames, setVfstrVideoNames] = useState([]);
-  const [faculties, setFaculties] = useState([]);
-  const [selectedFaculty, setSelectedFaculty] = useState("");
-
-  useEffect(() => {
-    const fetchVFSTRVideos = async () => {
-      if (!selectedSubtopicId || !subject) return;
-
-      setVfstrVideos([]);
-      setVfstrVideoNames([]);
-
-      try {
-        const res = await axios.get("http://localhost:5000/api/vfstr-videos", {
-          params: { subTopic: selectedSubtopicId },
-        });
-
-        const data = res.data || {};
-        // Set video records to UI (even if empty)
-        setVfstrVideos(
-          (data.videofiles || []).map((v) => ({
-            id: v.id,
-            isNew: false,
-            title: v.title,
-            description: v.description,
-            video: v.video_name,
-            videoLevel: v.video_level,
-            facultyName: v.faculty_name,
-            textFile: null,
-          }))
-        );
-
-        // If video files were returned, use them
-        if (Array.isArray(data.videos) && data.videos.length > 0) {
-          setVfstrVideoNames(data.videos);
-        } else {
-          // 🔁 Fallback: fetch video names using subjectId
-          const fallbackRes = await axios.get(
-            `http://localhost:5000/api/vfstrvideos/${subject}`
-          );
-          setVfstrVideoNames(fallbackRes.data[0] || []);
+        catch(e){
+            alert("Error occured")
         }
-      } catch (error) {
-        console.error("Error fetching VFSTR videos:", error);
+        finally{
+            fetchAllTopic()
+        }
+    }
 
-        // 🔁 If /vfstr-videos failed, still try to load filenames
+    const handleDeleteTopic = async(id)=>{
+        try{
+            const res = await axios.delete(`http://localhost:5000/api/faculty/deleteTopic/${id}`)
+            alert("deleted sucessfully")
+        }
+        catch(e){
+            alert("Error occured")
+        }
+        finally{
+            fetchAllTopic()
+        }
+    }
+
+    const handleDragEnd = async (result) => {
+        const { source, destination } = result;
+        // dropped outside list
+        if (!destination) return;
+        // no position change
+        if (source.index === destination.index && source.droppableId === destination.droppableId) return;
+        // Make a copy and reorder locally (optimistic update)
+        const newTopic = Array.from(topic);
+        const [moved] = newTopic.splice(source.index, 1);
+        newTopic.splice(destination.index, 0, moved);
+        // Prepare payload (array of ids in new order)
+        const topicOrder = newTopic.map((t) => t.id);
         try {
-          const fallbackRes = await axios.get(
-            `http://localhost:5000/api/vfstrvideos/${subject}`
-          );
-          setVfstrVideoNames(fallbackRes.data[0] || []);
-        } catch (err2) {
-          console.error("Fallback video name fetch error:", err2);
+            await axios.post(`http://localhost:5000/api/faculty/reorder-topic`, {        
+                topicOrder, 
+            });
+            await fetchAllTopic();
+        } 
+        catch (err) {
+            alert("Could not save new order. Restoring server state.");
+            await fetchAllTopic();
         }
-      }
     };
 
-    fetchVFSTRVideos();
-  }, [selectedSubtopicId, subject]);
+    useEffect(()=>{
+        fetchAllTopic()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [chapterId])
 
-  const handleDeleteVfstrLink = async (index) => {
-    const video = vfstrVideos[index];
-    const videoId = video.id;
-
-    console.log("Deleting VFSTR video with ID:", videoId);
-
-    try {
-      // 🧠 Only call backend if it's not a newly created entry
-      if (videoId && !String(videoId).startsWith("new-")) {
-        await axios.delete(
-          `http://localhost:5000/api/delete/delete-vfstr/${videoId}`
-        );
-      }
-
-      // 🧹 Always remove from UI
-      setVfstrVideos((prev) => prev.filter((_, i) => i !== index));
-    } catch (error) {
-      console.error("Error deleting VFSTR video:", error);
+    if(loader){
+        return(<SpinnerLoader />)
     }
-  };
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:5000/api/fetch-faculties")
-      .then((res) => setFaculties(res.data))
-      .catch((err) => console.error("Faculty fetch error:", err));
-  }, []);
+    if(error){
+        return(<ErrorPage />)
+    }
 
-  return (
-    <div className="update-topic-container">
-      <h3 className="page-title">Update Course Content for "{subjectName}"</h3>
-      <DeleteConfirmModal
-        isOpen={deleteSubtopicModalInfo.open}
-        itemName="subtopic"
-        onClose={() =>
-          setDeleteSubtopicModalInfo({
-            open: false,
-            topicId: null,
-            subtopicId: null,
-          })
-        }
-        onConfirm={(password) =>
-          handleDeleteSubtopic(
-            deleteSubtopicModalInfo.topicId,
-            deleteSubtopicModalInfo.subtopicId,
-            password
-          )
-        }
-      />
-      <DeleteConfirmModal
-        isOpen={deleteTopicModalInfo.open}
-        itemName="Topic"
-        onClose={() =>
-          setDeleteTopicModalInfo({
-            open: false,
-            chapterId: null,
-            topicId: null,
-          })
-        }
-        onConfirm={(password) =>
-          handleDeleteTopic(
-            deleteTopicModalInfo.chapterId,
-            deleteTopicModalInfo.topicId,
-            password
-          )
-        }
-      />
-      <DeleteConfirmModal
-        isOpen={deleteChapterModalInfo.open}
-        itemName="Chapter"
-        onClose={() =>
-          setDeleteChapterModalInfo({ open: false, chapterId: null })
-        }
-        onConfirm={(password) =>
-          handleDeleteChapter(deleteChapterModalInfo.chapterId, password)
-        }
-      />
+    return(
+    <div className="w-full flex flex-col justify-start items-center">   
+        <div className="mx-auto w-full mt-6">
+            <div className="bg-white rounded-2xl  border border-slate-200 overflow-hidden">
+            <div className="p-4">
+                <div className="mb-6 bg-yellow-50 rounded-xl py-2 px-6 border border-slate-200">
+                <h3 className="text-sm font-semibold text-slate-800 mb-1 ml-2">New Topic
+                </h3>
+                <div className="flex flex-col gap-4 sm:flex-row">
+                    <div className="flex-1">
+                    <input
+                        type="text"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-200 focus:ring-opacity-50 hover:border-slate-400"
+                        placeholder="Enter topic name"
+                        value={topicName}
+                        onChange={(e) => setTopicName(e.target.value)}
+                    />
+                    </div>
+                    {updateTopicId ? (
+                    <button
+                        className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-emerald-700 focus:outline-none focus:ring-3 focus:ring-emerald-200 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={handleUpdateTopic}
+                        disabled={!topicName.trim()}>
+                        Update Topic
+                    </button> ) :
+                    (<button
+                        className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-emerald-700 focus:outline-none focus:ring-3 focus:ring-emerald-200 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={handleAddTopic}
+                        disabled={!topicName.trim()}>
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                        Add Topic
+                    </button>)}
+                </div>
+              </div>
+            </div>
 
-      {/* Global Preview Mode when no subtopic is selected */}
-      {!selectedSubtopicId && globalPreview && (
-        <div className="preview-mode-container">
-          <button
-            className="back-button"
-            onClick={() => setGlobalPreview(false)}
-          >
-            ← Back to Editor
-          </button>
-          <TwoColumnPage selectedSubject={subject} username={username} />
+            <DragDropContext onDragEnd={handleDragEnd}>
+                <div className="ml-6 mb-6">
+                <Droppable droppableId="topic-droppable" direction="vertical" type="TOPIC">
+                {(provided) => (
+                    <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                    {topic.length === 0 ? (
+                        <div className="text-center py-12">
+                        <div className="text-slate-400 mb-3"></div>
+                        <p className="text-slate-500 font-medium">No topic added yet</p>
+                        <p className="text-slate-400 text-sm mt-1">Add your first topic</p>
+                        </div>
+                    ) : (
+                        <div className="divide-y divide-slate-200">
+                        {topic.map((t, index) => (
+                            <Draggable key={t.id} draggableId={`topic-${t.id}`} index={index}>
+                            {(dragProvided, dragSnapshot) => (
+                                <div
+                                ref={dragProvided.innerRef}
+                                {...dragProvided.draggableProps}
+                                className="flex flex-col items-center justify-center px-6 py-3 transition-colors duration-150"
+                                >
+                                <div className="w-full flex items-center justify-between">
+                                    <div className="flex items-center">
+                                    <div
+                                      {...dragProvided.dragHandleProps}
+                                      className="w-6 h-6 rounded-full bg-yellow-300 mr-4 flex items-center justify-center cursor-grab"
+                                      aria-hidden
+                                    >
+                                      <svg className="w-3 h-3 text-gray-600" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="2" cy="2" r="1" fill="currentColor"/>
+                                        <circle cx="6" cy="2" r="1" fill="currentColor"/>
+                                        <circle cx="2" cy="6" r="1" fill="currentColor"/>
+                                        <circle cx="6" cy="6" r="1" fill="currentColor"/>
+                                      </svg>
+                                    </div>
+                                    <div>
+                                        <span className="text-sm font-semibold text-slate-800 block">
+                                        {`Topic ${index + 1} - ${t.topicName}`}
+                                        </span>
+                                    </div>
+                                    </div>
+                                    <div className="flex gap-2">
+                                    <button
+                                        onClick={() => {
+                                            setOpenChapterId((prev) => {
+                                                if (prev.includes(t.id)) return prev.filter((id) => id !== t.id);
+                                                return [...prev, t.id];
+                                            });
+                                        }}
+                                        className="inline-flex items-center justify-center rounded-lg border border-indigo-500 bg-white px-4 py-2 text-xs font-semibold text-indigo-600 transition-all duration-200 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-opacity-50 no-underline">
+                                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                        </svg>
+                                        View topic
+                                    </button>
+                                    <button
+                                        className="inline-flex items-center justify-center rounded-lg border border-purple-500 bg-white px-4 py-2 text-xs font-semibold text-purple-600 transition-all duration-200 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:ring-opacity-50"
+                                        onClick={() => {
+                                            setTopicName(t.topicName)
+                                            setUpdateTopicId(t.id)
+                                        }}>
+                                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        Edit
+                                    </button>
+                                    <button
+                                        className="inline-flex items-center justify-center rounded-lg border border-rose-500 bg-white px-4 py-2 text-xs font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-opacity-50"
+                                        onClick={() => {
+                                            handleDeleteTopic(t.id)
+                                        }}>
+                                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                        Delete
+                                    </button>
+                                  </div>
+                                </div>
+                                {openChapterId.map((items)=> items === t.id && (
+                                    <UpdateSubTopic key={`sub-${t.id}`} topicId={t.id} />
+                                ))}
+                                </div>
+                            )}
+                            </Draggable>
+                        ))}
+                        {provided.placeholder}
+                        </div>
+                    )}
+                    </div>
+                )}
+                </Droppable>
+            </div>
+        </DragDropContext>
         </div>
-      )}
-
-      {/* Preview button when no subtopic is selected and not in global preview mode */}
-      {!selectedSubtopicId && !globalPreview && (
-        <button className="btn btn-primary" onClick={handlePreview}>
-          Preview
-        </button>
-      )}
-
-      {/* When a subtopic is selected */}
-      {selectedSubtopicId ? (
-        previewMode ? (
-          <div className="preview-mode-container">
-            <button
-              className="back-button"
-              onClick={() => setPreviewMode(false)}
-            >
-              ← Back to Editor
-            </button>
-            {subTopicData ? (
-              <>
-                <TwoColumnPageForFaculty
-                  selectedSubject={subject}
-                  username={username}
-                  selectedSubtopicIds={selectedSubtopicId}
-                />
-              </>
-            ) : (
-              <div className="no-content">No content available for preview</div>
-            )}
-          </div>
-        ) : (
-          <LinkEditor
-            selectedSubtopicId={selectedSubtopicId}
-            setSelectedSubtopicId={setSelectedSubtopicId}
-            levels={levels}
-            setLevels={setLevels}
-            nptelVideos={nptelVideos}
-            setNptelVideos={setNptelVideos}
-            videoNames={videoNames}
-            subjectName={subjectName}
-            handleChange={handleChange}
-            handleNptelChange={handleNptelChange}
-            handleSubmit={handleSubmit}
-            handleDeleteLink={handleDeleteLink}
-            handleDeleteNptelLink={handleDeleteNptelLink}
-            handleAddLink={handleAddLink}
-            handleAddNptelLink={handleAddNptelLink}
-            setPreviewMode={setPreviewMode}
-            vfstrVideos={vfstrVideos}
-            setVfstrVideos={setVfstrVideos}
-            vfstrVideoNames={vfstrVideoNames}
-            faculties={faculties}
-            selectedFaculty={selectedFaculty}
-            setSelectedFaculty={setSelectedFaculty}
-            handleDeleteVfstrLink={handleDeleteVfstrLink}
-          />
-        )
-      ) : (
-        !globalPreview && (
-          <ChapterContents
-            chapters={chapters}
-            chapterInputs={chapterInputs}
-            topicInputs={topicInputs}
-            subtopicInputs={subtopicInputs}
-            topics={topics}
-            subtopics={subtopics}
-            editingChapterId={editingChapterId}
-            setEditedChapterTitle={setEditedChapterTitle}
-            editingTopicId={editingTopicId}
-            editingSubtopicId={editingSubtopicId}
-            editedChapterTitle={editedChapterTitle}
-            editedTopicTitle={editedTopicTitle}
-            editedSubtopicTitle={editedSubtopicTitle}
-            selectedSubtopicId={selectedSubtopicId}
-            loading={loading}
-            handleEditChapter={handleEditChapter}
-            handleDeleteChapter={handleDeleteChapter}
-            handleSaveChapterEdit={handleSaveChapterEdit}
-            setEditingChapterId={setEditingChapterId}
-            handleChapterInputChange={handleChapterInputChange}
-            handleAddChapter={handleAddChapter}
-            handleTopicInputChange={handleTopicInputChange}
-            handleAddTopic={handleAddTopic}
-            handleEditTopic={handleEditTopic}
-            handleDeleteTopic={handleDeleteTopic}
-            handleSaveTopicEdit={handleSaveTopicEdit}
-            setEditingTopicId={setEditingTopicId}
-            handleSubtopicInputChange={handleSubtopicInputChange}
-            handleAddSubtopic={handleAddSubtopic}
-            handleEditSubtopic={handleEditSubtopic}
-            handleDeleteSubtopic={handleDeleteSubtopic}
-            handleSaveSubtopicEdit={handleSaveSubtopicEdit}
-            setEditingSubtopicId={setEditingSubtopicId}
-            setSelectedSubtopicId={setSelectedSubtopicId}
-            setEditedTopicTitle={setEditedTopicTitle}
-            setEditedSubtopicTitle={setEditedSubtopicTitle}
-            setDeleteSubtopicModalInfo={setDeleteSubtopicModalInfo}
-            setDeleteTopicModalInfo={setDeleteTopicModalInfo}
-            setDeleteChapterModalInfo={setDeleteChapterModalInfo}
-          />
-        )
-      )}
+      </div>
     </div>
-  );
-};
-
-export default UpdateTopic;
+)}
