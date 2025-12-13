@@ -11,6 +11,7 @@ export default function ExploreMaterial(){
     const { id } = useParams() 
     const [subjectName, setSubjectName] = useState('')
     const [subjectCode, setSubjectCode] = useState('')
+    const [subtopicId, setSubtopicId] = useState(null)
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
 
@@ -30,6 +31,10 @@ export default function ExploreMaterial(){
         }
     }
 
+    const handleSubtopicSelect = (subtopicId) => {
+        setSubtopicId(subtopicId);
+    };
+
     useEffect(()=>{
         window.scrollTo({
             top: 0,
@@ -48,26 +53,33 @@ export default function ExploreMaterial(){
 
     return (<div className='min-h-screen w-full'>
         <div className='w-full flex justify-center items-start'> 
-            <div className="fixed h-10 left-64 right-0 flex justify-between items-center bg-gray-200 px-6">
-                <div className="text-xl font-bold">{subjectName} ({subjectCode})</div>
-                <Link 
-                    to="/studentindex" 
-                    className="group inline-flex items-center gap-2 rounded-lg bg-indigo-50 px-2 py-1.5 text-sm font-semibold text-indigo-700 transition-all duration-200 hover:bg-indigo-100 hover:text-indigo-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1">
-                    <svg className="w-4 h-4 transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            <div className="fixed h-10 left-64 right-0 flex justify-between items-center bg-white/95 backdrop-blur-sm px-8 border-b border-gray-200 shadow-sm">
+                <div className="flex items-center justify-center gap-2">
+                    <div className="p-1 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg shadow-md">
+                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <span className="text-xl font-bold text-gray-800 tracking-tight">{subjectName} ({subjectCode})</span>
+                </div>
+                <Link
+                    to="/studentindex"
+                    className="group flex items-center gap-2.5 px-3 py-1 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-medium rounded-md shadow-md hover:shadow-lg hover:from-indigo-700 hover:to-indigo-800 transition-all duration-300 transform hover:-translate-x-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 no-underline">
+                    <svg className="w-5 h-5 transition-transform duration-300 group-hover:rotate-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
                     <span>Student Dashboard</span>
-                    <svg className="w-4 h-4 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
                 </Link>
             </div>
             <div className='w-full flex'>
-                <div className="fixed w-64 top-14 bottom-0 left-0 z-40 bg-gray-200 overflow-y-scroll overflow-x-hidden thin-scrollbar">
-                    <Sidebar />
+                <div className='fixed top-14 left-0 w-64 bg-gray-100 border-r border-gray-300'>
+                    <div className="w-full flex justify-center items-center text-xl font-bold h-10 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">Course Outline</div>
                 </div>
-                <div className='ml-64 mt-10'>
-                    <Content />
+                <div className="fixed w-64 top-24 bottom-0 left-0 z-40 overflow-y-scroll overflow-x-hidden thin-scrollbar bg-white/95 backdrop-blur-sm border-r border-gray-200 shadow-sm">
+                    <Sidebar handleSubtopicSelect={handleSubtopicSelect} />
+                </div>
+                <div className='w-full ml-64 mt-10'>
+                    <Content subtopicId={subtopicId} />
                 </div>
             </div>
         </div>
