@@ -13,6 +13,7 @@ export default function UpdateChapter(){
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
     const [subjectName, setSubjectName] = useState(null)
+    const [subjectCode, setSubjectCode] = useState(null)
     const [chapterName, setChapterName] = useState("") 
     const [chapters, setChapters] = useState([])
     const [openChapterId, setOpenChapterId] = useState([])
@@ -24,6 +25,7 @@ export default function UpdateChapter(){
         try{
             const res = await axios.get(`http://localhost:5000/api/faculty/subjectName/${id}`)
             setSubjectName(res.data.result[0].subjectName)
+            setSubjectCode(res.data.result[0].subjectCode)
         }
         catch(e){
             setError(true)
@@ -126,10 +128,10 @@ export default function UpdateChapter(){
     }, [])
 
     useEffect(()=>{
-        if(subjectName){
+        if(subjectName && subjectCode){
             fetchAllChapter()
         }
-    }, [subjectName])
+    }, [subjectName, subjectCode])
 
     if(loader){
         return(<Loader />)
@@ -141,7 +143,7 @@ export default function UpdateChapter(){
 
     return(<div className="min-h-screen w-full flex flex-col justify-start items-center">
         <div className="w-11/12 flex justify-between items-center">
-            <div className="text-xl font-bold">{subjectName}</div>
+            <div className="text-xl font-bold">{subjectName} ({subjectCode})</div>
             <Link 
                 to="/facultyindex" 
                 className="group inline-flex items-center gap-2 rounded-lg bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition-all duration-200 hover:bg-indigo-100 hover:text-indigo-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1">
