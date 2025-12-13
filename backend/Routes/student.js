@@ -48,4 +48,43 @@ router.get("/subjectName/:id", async (req, res) => {
     }
 });
 
+router.get("/chapter/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM chapter WHERE classroomId = ? ORDER BY sequence ASC`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.get("/topic/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM topic WHERE chapterId = ? ORDER BY sequence ASC`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.get("/subtopic/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM subtopic WHERE topicId = ? ORDER BY sequence ASC`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;
