@@ -64,14 +64,6 @@ const NoContent = () => {
         <p className="text-gray-600 text-lg mb-8">
           Please select a subtopic from the sidebar to view its content.
         </p>
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 ">
-          <p className="text-blue-800 font-medium mb-2">How to get started:</p>
-          <ul className="text-blue-700 text-left list-disc list-inside space-y-1">
-            <li>Browse the chapter → topics → subtopic in the sidebar</li>
-            <li>Click on any subtopic to load its content</li>
-            <li>Start exploring and learning!</li>
-          </ul>
-        </div>
       </div>
     </div>
   );
