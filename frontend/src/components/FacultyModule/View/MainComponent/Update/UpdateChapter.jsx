@@ -158,7 +158,7 @@ export default function UpdateChapter(){
         </div>
         <div className="mx-auto w-11/12 mt-6">
             <div className="bg-white rounded-2xl  border border-slate-200 overflow-hidden">
-            <div className="bg-yellow-200/70 py-2">
+            <div className="w-full flex justify-center items-center bg-yellow-200/70 py-2">
                 <h2 className="text-xl font-bold text-blue-600">Manage Chapter</h2>
             </div>
             <div className="p-4">
