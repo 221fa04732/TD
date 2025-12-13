@@ -35,4 +35,17 @@ router.get("/classroom/:id", async (req, res) => {
     }
 });
 
+router.get("/subjectName/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT sub.subjectName as subjectName, sub.subjectCode as subjectCode FROM classroom c LEFT JOIN subjects sub ON c.subjectId = sub.subjectId WHERE c.id = ?`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;
