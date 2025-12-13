@@ -4,6 +4,7 @@ import {  Routes, Route, Outlet } from 'react-router-dom';
 import Home from './View/MainComponent/Home'; // Assuming you have a Home component
 import ExploreMaterial from '../StudentModule/View/MainComponent/ExploreMaterial'; // Assuming you have an ExploreMaterial component
 import Logout from '../Registration/Logout'; // Assuming you have a Logout component
+import ExploreMore from './View/MainComponent/ExploreMore';
 
 
 function StudentIndex({isLoggedIn}) {
@@ -24,7 +25,8 @@ function StudentIndex({isLoggedIn}) {
       <main>
         <Routes>
           <Route path="/" element={<Home username={userState}/>} />
-          <Route path="/explore-material" element={<ExploreMaterial username={userState} />} />
+          <Route path="/explore-material/:id" element={<ExploreMaterial username={userState} />} />
+          <Route path="/explore-more" element={<ExploreMore username={userState} />} />
           <Route path="/logout" element={<Logout />} />   
         </Routes>
         <Outlet />
