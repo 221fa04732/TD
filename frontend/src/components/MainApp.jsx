@@ -58,7 +58,6 @@ const AppContent = ({ isLoggedIn, handleLogin, handleLogout }) => {
           </Route>
         </Route>
       </Routes>
-    <Footer />
   </div>
 )};
 
