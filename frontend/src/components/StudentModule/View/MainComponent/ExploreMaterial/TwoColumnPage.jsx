@@ -275,7 +275,7 @@ const TwoColumnPage = ({ selectedSubject, username }) => {
                       )
                     )}
                     subject={selectedSubject}
-                    subTopicName={currentSubTopic?.subTopic || "Untitled Subtopic"} // Pass the subtopic name
+                    subTopicName={currentSubTopic?.subTopic || "Untitled Subtopic"} 
                   />
                 </div>
               );
