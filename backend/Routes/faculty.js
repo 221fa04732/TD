@@ -271,4 +271,57 @@ router.delete('/deleteSubtopic/:id', async(req, res)=>{
     }
 })
 
+router.get("/content/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM content WHERE subtopicId = ?`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.get("/subtopicName/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT subtopicName FROM subtopic WHERE id = ?`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.post('/addContent', async(req, res)=>{
+    const { subtopicId, level, title, description, link, contentType, facultyName } = req.body;
+    try{
+        await db.query('INSERT INTO content (subtopicId, level, title, description, link, contentType, facultyName) VALUES (?, ?, ?, ?, ?, ?, ?)', [subtopicId, level, title, description, link, contentType, facultyName]);
+        res.status(200).json({
+            message: "content added sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.get("/nptel-videos", async (req, res) => {
+    try {
+        const [result] = await db.query(`SELECT id, title FROM nptel_videos`);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;

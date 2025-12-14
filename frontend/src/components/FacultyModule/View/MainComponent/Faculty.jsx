@@ -10,7 +10,6 @@ import UpdateChapter from "./Update/UpdateChapter";
 import ExploreMaterial from "../../../StudentModule/View/MainComponent/ExploreMaterial";
 import LoadingSpinner from "../SubComponent/LoadingSpinner";
 import ErrorMessage from "../SubComponent/ErrorMessage";
-import "../../Css/Faculty.css";
 import QuestionInsertion from "../../../Assessment/UploadQuestion/QuestionInsertion";
 import FetchSubject from "../../../Assessment/UploadQuestion/FetchSubject";
 import LiveChannelProgramGuide from "./LiveChannelProgramGuide";
@@ -49,25 +48,22 @@ function Faculty({ isLoggedIn }) {
     return <ErrorMessage message={error} />;
   }
 
-  return (<div className="faculty-container">
-      <div className="faculty-content">
-        <Routes>
-          <Route path="/" element={<Home username={userState?.username} />} />
-          <Route path="/update" element={<UpdateCourse />} />
-          <Route path="/livechannel" element={<LiveChannel />} />
-          <Route path="/livechanneltime" element={<LiveChannelTime />} />
-          <Route path="/update/:id" element={<UpdateChapter />} />
-          <Route path='/addContent/:id' element={<AddContent />} />
-          <Route path="/addQuestion" element={<QuestionInsertion />}/>
-          <Route path="/fetch-subject-for-question" element={<FetchSubject />} />
-          <Route path="/live-channel-program-guide" element={<LiveChannelProgramGuide />} />
-          <Route path="/updatefacultydetails" element={<UpdateFacultyProfile username={userState?.username} />} />
-          <Route path="/explore-material" element={<ExploreMaterial />} />
-          <Route path="/logout" element={<Logout />} />
-        </Routes>
-      </div>
-    </div>
-  );
-}
+  return(<div className="w-full faculty-content">
+    <Routes>
+      <Route path="/" element={<Home username={userState?.username} />} />
+      <Route path="/update" element={<UpdateCourse />} />
+      <Route path="/livechannel" element={<LiveChannel />} />
+      <Route path="/livechanneltime" element={<LiveChannelTime />} />
+      <Route path="/update/:id" element={<UpdateChapter />} />
+      <Route path='/addContent/:classroomId/:subtopicId' element={<AddContent />} />
+      <Route path="/addQuestion" element={<QuestionInsertion />}/>
+      <Route path="/fetch-subject-for-question" element={<FetchSubject />} />
+      <Route path="/live-channel-program-guide" element={<LiveChannelProgramGuide />} />
+      <Route path="/updatefacultydetails" element={<UpdateFacultyProfile username={userState?.username} />} />
+      <Route path="/explore-material" element={<ExploreMaterial />} />
+      <Route path="/logout" element={<Logout />} />
+    </Routes>
+  </div>
+)}
 
 export default Faculty;

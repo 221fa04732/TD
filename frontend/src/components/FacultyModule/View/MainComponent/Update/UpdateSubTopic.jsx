@@ -171,7 +171,7 @@ export default function UpdateSubTopic({topicId}){
                         {subtopic.map((t, index) => (
                             <Draggable key={t.id} draggableId={`subtopic-${t.id}`} index={index}>
                             {(dragProvided, dragSnapshot) => (
-                                <Link to={`/facultyindex/addContent/${t.id}`}
+                                <Link to={`/facultyindex/addContent/${id}/${t.id}`}
                                 ref={dragProvided.innerRef}
                                 {...dragProvided.draggableProps}
                                 className="flex flex-col items-center justify-center py-2 transition-colors duration-150 no-underline hover:bg-green-50">
