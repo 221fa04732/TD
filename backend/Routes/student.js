@@ -87,4 +87,17 @@ router.get("/subtopic/:id", async (req, res) => {
     }
 });
 
+router.get("/content/:id", async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [result] = await db.query(`SELECT * FROM content WHERE subtopicId = ?`, [id]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;
