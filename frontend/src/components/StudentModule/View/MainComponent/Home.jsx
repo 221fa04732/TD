@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import ErrorPage from '../../../OtherComponent/Error' 
 import Loader from '../../../OtherComponent/Loader'
+import Footer from "../../../OtherComponent/Footer";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
@@ -237,6 +238,7 @@ const Home = () => {
           </div>
         </section>
       </div>
+      <Footer />
     </div>
   );
 };

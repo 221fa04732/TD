@@ -242,7 +242,6 @@ router.get("/admin-dashboard", async (req, res) => {
     const users = await db.query("SELECT COUNT(*) FROM students")
     const subjects = await db.query("SELECT COUNT(*) FROM subjects")
     const nptel_videos = await db.query("SELECT COUNT(*) FROM nptel_videos")
-    const schedule = await db.query("SELECT COUNT(*) FROM schedule")
     const batches = await db.query("SELECT COUNT(*) FROM batch")
     const section = await db.query("SELECT COUNT(*) FROM section")
     const classroom = await db.query("SELECT COUNT(*) FROM classroom")
@@ -253,7 +252,6 @@ router.get("/admin-dashboard", async (req, res) => {
       users,
       subjects,
       nptel_videos,
-      schedule,
       batches,
       section,
       classroom

@@ -18,6 +18,7 @@ import {
   faChalkboardTeacher
   
 } from '@fortawesome/free-solid-svg-icons';
+import Footer from '../OtherComponent/Footer';
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
@@ -103,12 +104,6 @@ const AdminDashboard = () => {
       value: data.nptel_videos[0][0]['COUNT(*)'], 
       icon: faVideo, 
       color: 'bg-indigo-500',
-    },
-    { 
-      title: 'Total CDot Schedules', 
-      value: data.schedule[0][0]['COUNT(*)'],
-      icon: faCalendarAlt, 
-      color: 'bg-teal-500',
     },
     { 
       title: 'Total Batches', 
@@ -222,6 +217,7 @@ const AdminDashboard = () => {
           </div>
         </main>
       </div>
+      <Footer />
     </div>
   );
 };
