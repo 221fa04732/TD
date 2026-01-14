@@ -3,6 +3,8 @@ import ErrorPage from '../../../OtherComponent/Error'
 import Loader from '../../../OtherComponent/Loader'
 import axios from "axios"
 import { FaYoutube, FaLink, FaRobot  } from "react-icons/fa";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function Content({subtopicId}){
 
@@ -30,7 +32,7 @@ export default function Content({subtopicId}){
         setLoader(true)
         setError(false)
         try{
-            const res = await axios.get(`http://localhost:5000/api/student/content/${subtopicId}`)
+            const res = await axios.get(`${BASE_URL}/api/student/content/${subtopicId}`)
             setContent(res.data.result)
         }
         catch(e){

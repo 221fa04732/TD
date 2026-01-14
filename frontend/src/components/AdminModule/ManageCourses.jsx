@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const ManageCourses = () => {
   const [courses, setCourses] = useState([]);
@@ -34,7 +36,7 @@ const ManageCourses = () => {
   useEffect(() => {
     setLoading(true);
     axios
-      .get("http://localhost:5000/api/admin/courses")
+      .get(`${BASE_URL}/api/admin/courses`)
       .then((res) => setCourses(res.data))
       .catch(() => alert("Failed to load courses"))
       .finally(() => setLoading(false));
@@ -44,7 +46,7 @@ const ManageCourses = () => {
     if (selectedCourseId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/branches/${selectedCourseId}`)
+        .get(`${BASE_URL}/api/admin/branches/${selectedCourseId}`)
         .then((res) => setBranches(res.data))
         .catch((err) => {
           if (err.response?.status === 404) setBranches([]);
@@ -60,7 +62,7 @@ const ManageCourses = () => {
     if (selectedBranchId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/semesters/${selectedBranchId}`)
+        .get(`${BASE_URL}/api/admin/semesters/${selectedBranchId}`)
         .then((res) => setSemesters(res.data))
         .catch((err) => {
           if (err.response?.status === 404) setSemesters([]);
@@ -81,7 +83,7 @@ const ManageCourses = () => {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/admin/subjects/${selectedSemesterId}`
+        `${BASE_URL}/api/admin/subjects/${selectedSemesterId}`
       );
       setSubjects(res.data);
     } catch (err) {
@@ -97,7 +99,7 @@ const ManageCourses = () => {
     if (!subjectCode.trim()) return alert("Enter subject code");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/admin/subjects", {
+      await axios.post(`${BASE_URL}/api/admin/subjects`, {
         subjectName,
         subjectCode,
         branchId: selectedBranchId,
@@ -119,7 +121,7 @@ const ManageCourses = () => {
     setLoading(true);
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/subjects/${editingSubject.subjectId}`,
+        `${BASE_URL}/api/admin/subjects/${editingSubject.subjectId}`,
         {
           subjectName,
           subjectCode
@@ -140,7 +142,7 @@ const ManageCourses = () => {
     setLoading(true);
     try {
       const deleteRes = await axios.delete(
-        `http://localhost:5000/api/admin/subjects/${id}`
+        `${BASE_URL}/api/admin/subjects/${id}`
       );
         fetchSubjects();
         alert("Subject deleted successfully.");

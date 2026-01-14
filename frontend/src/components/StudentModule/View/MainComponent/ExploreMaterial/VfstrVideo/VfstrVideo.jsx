@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Faculty_Photo from "./Faculty_Photo";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
+
 const VfstrVideo = ({ subtopic }) => {
   const [vfstrFiles, setVfstrFiles] = useState([]);
   const [error, setError] = useState("");
@@ -10,7 +13,7 @@ const VfstrVideo = ({ subtopic }) => {
   useEffect(() => {
     const fetchVfstrFiles = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/vfstr-videos", {
+        const response = await axios.get(`${BASE_URL}/api/vfstr-videos`, {
           params: { subTopic: subtopic },
         });
 
@@ -43,7 +46,7 @@ const VfstrVideo = ({ subtopic }) => {
     const formattedPath = pdfPath.replace(/\\/g, "/").replace("D:/Videos/VFSTR/", "");
 
     // Construct URL and open PDF
-    const fileUrl = `http://localhost:5000/api/pdf?path=${encodeURIComponent(formattedPath)}`;
+    const fileUrl = `${BASE_URL}/api/pdf?path=${encodeURIComponent(formattedPath)}`;
     window.open(fileUrl, "_blank");
   };
 
@@ -215,7 +218,7 @@ const VfstrVideo = ({ subtopic }) => {
               style={{ border: "1px solid #ccc", borderRadius: "8px" }}
             >
               <source
-                src={`http://localhost:5000/api/video?path=${encodeURIComponent(selectedVideo)}`}
+                src={`${BASE_URL}/api/video?path=${encodeURIComponent(selectedVideo)}`}
                 type="video/mp4"
               />
               Your browser does not support the video tag.

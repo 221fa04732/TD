@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const ManageDiscipline = () => {
   const [courses, setCourses] = useState([]);
@@ -29,7 +31,7 @@ const ManageDiscipline = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:5000/api/admin/courses")
+      .get(`${BASE_URL}/api/admin/courses`)
       .then((res) => setCourses(res.data))
       .catch(() => alert("Failed to load courses."));
   }, []);
@@ -38,7 +40,7 @@ const ManageDiscipline = () => {
     if (courseId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/branches/${courseId}`)
+        .get(`${BASE_URL}/api/admin/branches/${courseId}`)
         .then((res) => setBranches(res.data))
         .catch((err) => {
           if (err.response?.status === 404) {
@@ -56,7 +58,7 @@ const ManageDiscipline = () => {
   const fetchBranches = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/admin/branches/${courseId}`
+        `${BASE_URL}/api/admin/branches/${courseId}`
       );
       setBranches(res.data);
     } catch {
@@ -68,7 +70,7 @@ const ManageDiscipline = () => {
     if (!name.trim()) return alert("Enter branch name");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/admin/branches", {
+      await axios.post(`${BASE_URL}/api/admin/branches`, {
         branchName: name,
         courseId,
       });
@@ -86,7 +88,7 @@ const ManageDiscipline = () => {
     setLoading(true);
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/branches/${editing.branchId}`,
+        `${BASE_URL}/api/admin/branches/${editing.branchId}`,
         { branchName: name }
       );
       setEditing(null);
@@ -103,7 +105,7 @@ const ManageDiscipline = () => {
     setLoading(true);
     try {
       const deleteRes = await axios.delete(
-        `http://localhost:5000/api/admin/branches/${id}`
+        `${BASE_URL}/api/admin/branches/${id}`
       );
         fetchBranches();
         alert("Branch deleted successfully.");

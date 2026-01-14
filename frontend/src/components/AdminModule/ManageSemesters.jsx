@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const ManageSemesters = () => {
   const [courses, setCourses] = useState([]);
@@ -32,7 +34,7 @@ const ManageSemesters = () => {
   useEffect(() => {
     setLoading(true);
     axios
-      .get("http://localhost:5000/api/admin/courses")
+      .get(`${BASE_URL}/api/admin/courses`)
       .then((res) => setCourses(res.data))
       .catch((err) => {
         console.error("Error fetching courses", err);
@@ -45,7 +47,7 @@ const ManageSemesters = () => {
     if (selectedCourseId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/branches/${selectedCourseId}`)
+        .get(`${BASE_URL}/api/admin/branches/${selectedCourseId}`)
         .then((res) => setBranches(res.data))
         .catch((err) => {
           if (err.response?.status === 404) {
@@ -66,7 +68,7 @@ const ManageSemesters = () => {
     if (selectedBranchId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/semesters/${selectedBranchId}`)
+        .get(`${BASE_URL}/api/admin/semesters/${selectedBranchId}`)
         .then((res) => setSemesters(res.data))
         .catch((err) => {
           if (err.response?.status === 404) {
@@ -84,7 +86,7 @@ const ManageSemesters = () => {
 
   const fetchSemesters = () => {
     axios
-      .get(`http://localhost:5000/api/admin/semesters/${selectedBranchId}`)
+      .get(`${BASE_URL}/api/admin/semesters/${selectedBranchId}`)
       .then((res) => setSemesters(res.data))
       .catch(() => setSemesters([]));
   };
@@ -93,7 +95,7 @@ const ManageSemesters = () => {
     if (!semesterName.trim()) return alert("Enter semester name.");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/admin/semesters", {
+      await axios.post(`${BASE_URL}/api/admin/semesters`, {
         semesterName,
         branchId: selectedBranchId,
       });
@@ -111,7 +113,7 @@ const ManageSemesters = () => {
     setLoading(true);
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/semesters/${editingSemester.semesterId}`,
+        `${BASE_URL}/api/admin/semesters/${editingSemester.semesterId}`,
         { semesterName }
       );
       setEditingSemester(null);
@@ -128,7 +130,7 @@ const ManageSemesters = () => {
     setLoading(true);
     try {
       const deleteRes = await axios.delete(
-        `http://localhost:5000/api/admin/semesters/${id}`
+        `${BASE_URL}/api/admin/semesters/${id}`
       );
         fetchSemesters();
         alert("Semester deleted successfully.");

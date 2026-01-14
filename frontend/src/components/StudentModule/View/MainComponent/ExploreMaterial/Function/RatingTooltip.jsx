@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "../../../../Css/RatingTooltip.css";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const RatingTooltip = ({ itemId, username }) => {
   const [ratingDistribution, setRatingDistribution] = useState([0, 0, 0, 0, 0]);
@@ -12,7 +14,7 @@ const RatingTooltip = ({ itemId, username }) => {
     const fetchRatingDistribution = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/rating/${itemId}`,
+          `${BASE_URL}/api/rating/${itemId}`,
           {
             params: { username },
           }

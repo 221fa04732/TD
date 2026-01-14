@@ -5,6 +5,8 @@ import ErrorPage from '../../../OtherComponent/Error'
 import Loader from '../../../OtherComponent/Loader'
 import Content from './Content'
 import Sidebar from './Sidebar'
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function ExploreMaterial(){
 
@@ -19,7 +21,7 @@ export default function ExploreMaterial(){
         setLoader(true)
         setError(false)
         try{
-            const res = await axios.get(`http://localhost:5000/api/student/subjectName/${id}`)
+            const res = await axios.get(`${BASE_URL}/api/student/subjectName/${id}`)
             setSubjectName(res.data.result[0].subjectName)
             setSubjectCode(res.data.result[0].subjectCode)
         }

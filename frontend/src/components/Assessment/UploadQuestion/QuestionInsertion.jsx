@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from 'axios';
 import './QuestionInsertion.css';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const QuestionInsertion = () => {
   const { state } = useLocation();
@@ -28,11 +30,11 @@ const QuestionInsertion = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/subjects/${subject}`);
+        const res = await axios.get(`${BASE_URL}/api/subjects/${subject}`);
         setSubjects(res.data);
         
         if (subject) {
-          const topicsRes = await axios.get(`http://localhost:5000/api/topics?subjectId=${subject}`);
+          const topicsRes = await axios.get(`${BASE_URL}/api/topics?subjectId=${subject}`);
           setTopics(topicsRes.data);
         }
       } catch (err) {
@@ -49,7 +51,7 @@ const QuestionInsertion = () => {
     setGlobalSubtopic('');
     
     try {
-      const res = await axios.get(`http://localhost:5000/api/topics?subjectId=${subjectId}`);
+      const res = await axios.get(`${BASE_URL}/api/topics?subjectId=${subjectId}`);
       setTopics(res.data);
       setSubtopics([]);
     } catch (err) {
@@ -63,7 +65,7 @@ const QuestionInsertion = () => {
     setGlobalSubtopic('');
     
     try {
-      const res = await axios.get(`http://localhost:5000/api/subtopics?topicId=${topicId}`);
+      const res = await axios.get(`${BASE_URL}/api/subtopics?topicId=${topicId}`);
       setSubtopics(res.data);
     } catch (err) {
       console.error(err);
@@ -149,7 +151,7 @@ const QuestionInsertion = () => {
         subtopic: globalSubtopic
       }));
       
-      await axios.post('http://localhost:5000/api/questions/bulk', { questions: questionsToSubmit });
+      await axios.post(`${BASE_URL}/api/questions/bulk`, { questions: questionsToSubmit });
       setMessage(`${questions.length} questions added successfully under selected subtopic!`);
       
       // Reset form with one empty question (keeping subject/topic/subtopic)

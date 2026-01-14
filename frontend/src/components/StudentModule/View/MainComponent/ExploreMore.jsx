@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const ExploreMore = ({ onComplete, initialData = null }) => {
   const [step, setStep] = useState(1);
@@ -124,7 +126,7 @@ const ExploreMore = ({ onComplete, initialData = null }) => {
   const fetchBatches = async () => {
     setLoading(prev => ({ ...prev, batches: true }));
     try {
-      const response = await axios.get('http://localhost:5000/api/admin/batches');
+      const response = await axios.get(`${BASE_URL}/api/admin/batches`);
       setDropdownData(prev => ({ ...prev, batches: response.data.data }));
     } catch (error) {
       console.error('Error fetching batches:', error);
@@ -136,7 +138,7 @@ const ExploreMore = ({ onComplete, initialData = null }) => {
   const fetchPrograms = async () => {
     setLoading(prev => ({ ...prev, programs: true }));
     try {
-      const response = await axios.get('http://localhost:5000/api/admin/courses');
+      const response = await axios.get(`${BASE_URL}/api/admin/courses`);
       setDropdownData(prev => ({ ...prev, programs: response.data }));
     } catch (error) {
       console.error('Error fetching programs:', error);
@@ -148,7 +150,7 @@ const ExploreMore = ({ onComplete, initialData = null }) => {
   const fetchDisciplines = async (courseId) => {
     setLoading(prev => ({ ...prev, disciplines: true }));
     try {
-      const response = await axios.get(`http://localhost:5000/api/admin/branches/${courseId}`);
+      const response = await axios.get(`${BASE_URL}/api/admin/branches/${courseId}`);
       setDropdownData(prev => ({ ...prev, disciplines: response.data }));
     } catch (error) {
       console.error('Error fetching disciplines:', error);
@@ -161,7 +163,7 @@ const ExploreMore = ({ onComplete, initialData = null }) => {
   const fetchSemesters = async (branchId) => {
     setLoading(prev => ({ ...prev, semesters: true }));
     try {
-      const response = await axios.get(`http://localhost:5000/api/admin/semesters/${branchId}`);
+      const response = await axios.get(`${BASE_URL}/api/admin/semesters/${branchId}`);
       setDropdownData(prev => ({ ...prev, semesters: response.data }));
     } catch (error) {
       console.error('Error fetching semesters:', error);
@@ -177,7 +179,7 @@ const ExploreMore = ({ onComplete, initialData = null }) => {
     setLoading(prev => ({ ...prev, sections: true }));
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/admin/sections?semId=${academicData.semester}&batchId=${academicData.batch}`
+        `${BASE_URL}/api/admin/sections?semId=${academicData.semester}&batchId=${academicData.batch}`
       );
       setDropdownData(prev => ({ 
         ...prev, 
@@ -195,7 +197,7 @@ const ExploreMore = ({ onComplete, initialData = null }) => {
     setLoading(prev => ({ ...prev, courses: true }));
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/student/classroom/${sectionId}`
+        `${BASE_URL}/api/student/classroom/${sectionId}`
       );
       setCourses(response.data.result);
     } catch (error) {

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "../../../../Css/RatingTooltip.css";
 import RatingModel from "../../../SubComponent/RatingModal";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const Rating = ({ item, username }) => {
     const [feedbackMessage, setFeedbackMessage] = useState("");
@@ -11,7 +13,7 @@ const Rating = ({ item, username }) => {
         const fetchExistingRating = async () => {
             try {
                 const response = await axios.get(
-                    `http://localhost:5000/api/fetch-rating/${item}/${username}`
+                    `${BASE_URL}/api/fetch-rating/${item}/${username}`
                 );
                 if (response.status === 200) {
                     setExistingRating(response.data.rating);
@@ -38,7 +40,7 @@ const Rating = ({ item, username }) => {
         try {
             if (existingRating) {
                 // Update existing rating
-                const response = await axios.put(`http://localhost:5000/api/rating/${itemId}/${username}`, {
+                const response = await axios.put(`${BASE_URL}/api/rating/${itemId}/${username}`, {
                     rating: ratingValue,
                 });
 
@@ -50,7 +52,7 @@ const Rating = ({ item, username }) => {
                 }
             } else {
                 // Create new rating
-                const response = await axios.post("http://localhost:5000/api/rating", {
+                const response = await axios.post(`${BASE_URL}/api/rating`, {
                     itemId,
                     username,
                     rating: ratingValue,

@@ -4,6 +4,8 @@ import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import UpdateSubTopic from "./UpdateSubTopic"
 import SpinnerLoader from "../../../../OtherComponent/SpinnerLoader"
 import ComponentError from "../../../../OtherComponent/ComponentError";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function UpdateTopic({chapterId}){
 
@@ -16,7 +18,7 @@ export default function UpdateTopic({chapterId}){
 
     const fetchAllTopic = async()=>{
         try{
-            const res = await axios.get(`http://localhost:5000/api/faculty/topic/${chapterId}`)
+            const res = await axios.get(`${BASE_URL}/api/faculty/topic/${chapterId}`)
             setTopic(res.data.result)
         }
         catch(e){
@@ -29,7 +31,7 @@ export default function UpdateTopic({chapterId}){
 
     const handleAddTopic = async()=>{
         try{
-            const res = await axios.post(`http://localhost:5000/api/faculty/addTopic`,{
+            const res = await axios.post(`${BASE_URL}/api/faculty/addTopic`,{
                 chapterId : chapterId,
                 topicName: topicName,
                 sequence : topic.length+1
@@ -47,7 +49,7 @@ export default function UpdateTopic({chapterId}){
 
     const handleUpdateTopic = async()=>{
         try{
-            const res = await axios.post(`http://localhost:5000/api/faculty/updateTopic`,{
+            const res = await axios.post(`${BASE_URL}/api/faculty/updateTopic`,{
                 TopicId : updateTopicId,
                 topicName: topicName
             })
@@ -65,7 +67,7 @@ export default function UpdateTopic({chapterId}){
 
     const handleDeleteTopic = async(id)=>{
         try{
-            const res = await axios.delete(`http://localhost:5000/api/faculty/deleteTopic/${id}`)
+            const res = await axios.delete(`${BASE_URL}/api/faculty/deleteTopic/${id}`)
             alert("deleted sucessfully")
         }
         catch(e){
@@ -89,7 +91,7 @@ export default function UpdateTopic({chapterId}){
         // Prepare payload (array of ids in new order)
         const topicOrder = newTopic.map((t) => t.id);
         try {
-            await axios.post(`http://localhost:5000/api/faculty/reorder-topic`, {        
+            await axios.post(`${BASE_URL}/api/faculty/reorder-topic`, {        
                 topicOrder, 
             });
             await fetchAllTopic();

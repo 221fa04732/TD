@@ -43,7 +43,7 @@ Then, fill in the required values inside `.env` before running the backend.
 ```bash
 npm start
 ```
-Backend runs on **http://localhost:5000** (or your configured port).
+Backend runs on **http://localhost:${backend-port}** (or your configured port).
 
 ---
 

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import 'bootstrap/dist/css/bootstrap.min.css';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 function LiveChannel() {
   const navigate = useNavigate();
@@ -18,7 +20,7 @@ function LiveChannel() {
 
   // Fetch courses on component mount
   useEffect(() => {
-    axios.get("http://localhost:5000/api/courses").then((response) => {
+    axios.get(`${BASE_URL}/api/courses`).then((response) => {
       setCourses(response.data);
     });
   }, []);
@@ -27,7 +29,7 @@ function LiveChannel() {
   useEffect(() => {
     if (selectedCourse) {
       axios
-        .get(`http://localhost:5000/api/branches/${selectedCourse}`)
+        .get(`${BASE_URL}/api/branches/${selectedCourse}`)
         .then((response) => {
           setBranches(response.data);
           setSemesters([]); // Reset dependent dropdowns
@@ -40,7 +42,7 @@ function LiveChannel() {
   useEffect(() => {
     if (selectedBranch) {
       axios
-        .get(`http://localhost:5000/api/semesters/${selectedBranch}`)
+        .get(`${BASE_URL}/api/semesters/${selectedBranch}`)
         .then((response) => {
           setSemesters(response.data);
           setSubjects([]);
@@ -52,7 +54,7 @@ function LiveChannel() {
   useEffect(() => {
     if (selectedSemester) {
       axios
-        .get(`http://localhost:5000/api/subjects/${selectedSemester}`)
+        .get(`${BASE_URL}/api/subjects/${selectedSemester}`)
         .then((response) => {
           setSubjects(response.data);
         });

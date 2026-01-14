@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import '../../../Css/DropDown.css';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const DropDown = ({ onSubmit }) => {
   const [selectedCourse, setSelectedCourse] = useState('');
@@ -14,7 +16,7 @@ const DropDown = ({ onSubmit }) => {
 
   // Fetch courses on component mount
   useEffect(() => {
-    axios.get('http://localhost:5000/api/courses')
+    axios.get(`${BASE_URL}/api/courses`)
       .then((response) => {
         setCourses(response.data);
       })
@@ -26,7 +28,7 @@ const DropDown = ({ onSubmit }) => {
   // Fetch branches when course changes
   useEffect(() => {
     if (selectedCourse) {
-      axios.get(`http://localhost:5000/api/branches/${selectedCourse}`)
+      axios.get(`${BASE_URL}/api/branches/${selectedCourse}`)
         .then((response) => {
           setBranches(response.data);
           setSemesters([]);  // Reset dependent dropdowns
@@ -41,7 +43,7 @@ const DropDown = ({ onSubmit }) => {
   // Fetch semesters when branch changes
   useEffect(() => {
     if (selectedBranch) {
-      axios.get(`http://localhost:5000/api/semesters/${selectedBranch}`)
+      axios.get(`${BASE_URL}/api/semesters/${selectedBranch}`)
         .then((response) => {
           setSemesters(response.data);
           setSubjects([]);
@@ -55,7 +57,7 @@ const DropDown = ({ onSubmit }) => {
   // Fetch subjects when semester changes
   useEffect(() => {
     if (selectedSemester) {
-      axios.get(`http://localhost:5000/api/subjects/${selectedSemester}`)
+      axios.get(`${BASE_URL}/api/subjects/${selectedSemester}`)
         .then((response) => {
           setSubjects(response.data);
         })

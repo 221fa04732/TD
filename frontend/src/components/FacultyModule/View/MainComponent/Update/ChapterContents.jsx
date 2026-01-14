@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import axios from "axios";
 import "./ChapterContents.css"; // Assuming you have a CSS file for styles
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
+
 const ChapterContents = ({
   chapters,
   chapterInputs,
@@ -76,7 +79,7 @@ const ChapterContents = ({
 
       // Update order in backend
       try {
-        await axios.post("http://localhost:5000/api/drag-and-drop/reorder-chapters", {
+        await axios.post(`${BASE_URL}/api/drag-and-drop/reorder-chapters`, {
           chapterIds: reorderedChapters.map(ch => ch.id)
         });
       } catch (error) {
@@ -99,7 +102,7 @@ const ChapterContents = ({
 
       // Update order in backend
       try {
-        await axios.post("http://localhost:5000/api/drag-and-drop/reorder-topics", {
+        await axios.post(`${BASE_URL}/api/drag-and-drop/reorder-topics`, {
           topicIds: reorderedTopics.map(t => t.id)
         });
       } catch (error) {
@@ -122,7 +125,7 @@ const ChapterContents = ({
 
       // Update order in backend
       try {
-        await axios.post("http://localhost:5000/api/drag-and-drop/reorder-subtopics", {
+        await axios.post(`${BASE_URL}/api/drag-and-drop/reorder-subtopics`, {
           subtopicIds: reorderedSubtopics.map(st => st.id)
         });
       } catch (error) {

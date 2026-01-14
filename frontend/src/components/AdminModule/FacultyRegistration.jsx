@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const FacultyRegistration = () => {
   const [formData, setFormData] = useState({
@@ -23,7 +25,7 @@ const FacultyRegistration = () => {
   const fetchFaculty = async () => {
     setLoading(true);
     try {
-      const res = await axios.get("http://localhost:5000/api/fetch-faculty");
+      const res = await axios.get(`${BASE_URL}/api/fetch-faculty`);
       setFacultyList(res.data);
     } catch (error) {
       alert("Failed to load faculty list.");
@@ -60,7 +62,7 @@ const FacultyRegistration = () => {
       submitData.append("file", file);
     }
     try {
-      const res = await axios.post("http://localhost:5000/api/faculty-register", submitData, {
+      const res = await axios.post(`${BASE_URL}/api/faculty-register`, submitData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       alert("Faculty registered successfully!");
@@ -82,7 +84,7 @@ const FacultyRegistration = () => {
   const handleDelete = async (id) => {
     setLoading(true);
     try {
-      await axios.delete(`http://localhost:5000/api/delete-faculty/${id}`);
+      await axios.delete(`${BASE_URL}/api/delete-faculty/${id}`);
       fetchFaculty();
       alert("Faculty deleted successfully.");
     } catch (error) {
@@ -243,7 +245,7 @@ const FacultyRegistration = () => {
                             {f.photo ? (
                               <div className="w-10 h-10 rounded-full overflow-hidden ">
                                 <img 
-                                  src={`http://localhost:5000/api/faculty/image/${f.facultyCode}`} 
+                                  src={`${BASE_URL}/api/faculty/image/${f.facultyCode}`} 
                                   alt={f.username} 
                                   className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
                                   onError={(e) => {

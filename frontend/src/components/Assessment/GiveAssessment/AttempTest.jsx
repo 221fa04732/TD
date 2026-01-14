@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './AttempTest.css';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const AttemptTest = ({ subtopic, topicId, subject, username }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,7 +67,7 @@ const TestContent = ({
             setError(null);
             try {
               console.log(subtopic);
-                const response = await axios.get('http://localhost:5000/api/questions', {
+                const response = await axios.get(`${BASE_URL}/api/questions`, {
                     params: { subtopicId: subtopic }
                 });
                 console.log(response.data);

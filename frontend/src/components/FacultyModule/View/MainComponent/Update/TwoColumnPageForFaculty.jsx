@@ -4,6 +4,8 @@ import "../../../../StudentModule/Css/TwoColumnPage.css";
 import ChapterContent from "../../../../StudentModule/View/MainComponent/ExploreMaterial/ChapterContent";
 import PageNotFound from "../../../../StudentModule/View/SubComponent/PageNotFound";
 import SelectTopicSubTopic from "../../../../StudentModule/View/SubComponent/SelectTopicSubTopic";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const TwoColumnPageForFaculty = ({ selectedSubject, username, selectedSubtopicIds }) => {
   console.log("TwoColumnPageForFaculty component rendered", selectedSubtopicIds);
@@ -38,7 +40,7 @@ const TwoColumnPageForFaculty = ({ selectedSubject, username, selectedSubtopicId
     const fetchData = async () => {
       try {
         const chaptersResponse = await axios.get(
-          `http://localhost:5000/api/chapter/${selectedSubject}`
+          `${BASE_URL}/api/chapter/${selectedSubject}`
         );
         setChapters(chaptersResponse.data.chapter);
 
@@ -62,7 +64,7 @@ const TwoColumnPageForFaculty = ({ selectedSubject, username, selectedSubtopicId
 
       try {
         const res = await axios.get(
-          `http://localhost:5000/api/subtopic-metadata/${selectedSubtopicIds}`
+          `${BASE_URL}/api/subtopic-metadata/${selectedSubtopicIds}`
         );
         const { chapterId, topicId, subtopicId } = res.data;
 
@@ -101,7 +103,7 @@ const TwoColumnPageForFaculty = ({ selectedSubject, username, selectedSubtopicId
   const fetchTopicsForChapter = async (chapterId) => {
     try {
       const topicsResponse = await axios.get(
-        `http://localhost:5000/api/topics/${chapterId}`
+        `${BASE_URL}/api/topics/${chapterId}`
       );
       setChapterTopics((prev) => ({
         ...prev,
@@ -115,7 +117,7 @@ const TwoColumnPageForFaculty = ({ selectedSubject, username, selectedSubtopicId
   const fetchSubtopicsForTopic = async (topicId) => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/subtopics/${topicId}`
+        `${BASE_URL}/api/subtopics/${topicId}`
       );
       setTopicSubtopics((prev) => ({
         ...prev,
@@ -155,7 +157,7 @@ const TwoColumnPageForFaculty = ({ selectedSubject, username, selectedSubtopicId
     setSelectedSubtopicId(subtopicId);
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/content/${subtopicId}`
+        `${BASE_URL}/api/content/${subtopicId}`
       );
       setContent(response.data);
     } catch (error) {

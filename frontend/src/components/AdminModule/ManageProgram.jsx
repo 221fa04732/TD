@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const ManageProgram = () => {
   const [courses, setCourses] = useState([]);
@@ -31,7 +33,7 @@ const ManageProgram = () => {
 
   const fetchCourses = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/admin/courses");
+      const res = await axios.get(`${BASE_URL}/api/admin/courses`);
       setCourses(res.data);
     } catch (err) {
       console.error("Failed to fetch courses:", err);
@@ -43,7 +45,7 @@ const ManageProgram = () => {
     if (!name.trim()) return alert("Please enter a program name.");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/admin/courses", {
+      await axios.post(`${BASE_URL}/api/admin/courses`, {
         courseName: name,
       });
       setName("");
@@ -59,7 +61,7 @@ const ManageProgram = () => {
     if (!name.trim()) return alert("Please enter a program name.");
     setLoading(true);
     try {
-      await axios.put(`http://localhost:5000/api/admin/courses/${editingId}`, {
+      await axios.put(`${BASE_URL}/api/admin/courses/${editingId}`, {
         courseName: name,
       });
       setName("");
@@ -76,7 +78,7 @@ const ManageProgram = () => {
     setLoading(true);
     try {
       const deleteRes = await axios.delete(
-        `http://localhost:5000/api/admin/courses/${id}`
+        `${BASE_URL}/api/admin/courses/${id}`
       );
         fetchCourses();
         alert("Program deleted successfully.");

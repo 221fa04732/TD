@@ -3,6 +3,8 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import ErrorPage from '../../../OtherComponent/Error' 
 import Loader from '../../../OtherComponent/Loader'
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const Home = () => {
   const [loading, setLoading] = useState(true);
@@ -21,7 +23,7 @@ const Home = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/student/info/${studentUsername}`
+        `${BASE_URL}/api/student/info/${studentUsername}`
       );
       fetchAssignedCourses(response.data.result[0].section);  
     } 
@@ -41,7 +43,7 @@ const Home = () => {
   const fetchAssignedCourses = async (sectionId) => {
     try{
       const response = await axios.get(
-        `http://localhost:5000/api/student/classroom/${sectionId}`
+        `${BASE_URL}/api/student/classroom/${sectionId}`
       );
       setAssignedCourses(response.data.result);
     } 

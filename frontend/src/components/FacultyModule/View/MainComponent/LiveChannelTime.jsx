@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const LiveChannelTime = () => {
   const location = useLocation();
@@ -24,7 +26,7 @@ const LiveChannelTime = () => {
   useEffect(() => {
     if (subject) {
       axios
-        .get(`http://localhost:5000/api/chapter/${subject}`)
+        .get(`${BASE_URL}/api/chapter/${subject}`)
         .then((res) => setChapters(res.data.chapter))
         .catch((err) => console.error("Error fetching chapters:", err));
     }
@@ -33,7 +35,7 @@ const LiveChannelTime = () => {
   useEffect(() => {
     if (selectedChapter) {
       axios
-        .get(`http://localhost:5000/api/topics/${selectedChapter}`)
+        .get(`${BASE_URL}/api/topics/${selectedChapter}`)
         .then((res) => setTopics(res.data.topics))
         .catch((err) => console.error("Error fetching topics:", err));
     }
@@ -41,7 +43,7 @@ const LiveChannelTime = () => {
 
   const fetchSubTopics = async (topicId) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/subtopics?topicId=${topicId}`);
+      const res = await axios.get(`${BASE_URL}/api/subtopics?topicId=${topicId}`);
       setSubTopics(res.data);
     } catch (err) {
       console.error("Error fetching subtopics:", err);
@@ -76,7 +78,7 @@ const LiveChannelTime = () => {
     };
 
     try {
-      await axios.post("http://localhost:5000/api/schedule/add", requestData);
+      await axios.post(`${BASE_URL}/api/schedule/add`, requestData);
       alert("Schedule added successfully.");
       navigate(-1);
     } catch (err) {

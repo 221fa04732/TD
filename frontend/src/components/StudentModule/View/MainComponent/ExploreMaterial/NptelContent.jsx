@@ -3,6 +3,8 @@ import axios from "axios";
 import "../../../Css/NptelContent.css";
 import "./Table.css";
 import VfstrVideo from "./VfstrVideo/VfstrVideo";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const NptelContent = ({ subtopic }) => {
   console.log("NptelContent component rendered with subtopic:", subtopic);
@@ -18,7 +20,7 @@ const NptelContent = ({ subtopic }) => {
   useEffect(() => {
     const fetchVideos = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/videos", {
+        const response = await axios.get(`${BASE_URL}/api/videos`, {
           params: { subTopic: subtopic },
         });
         console.log(response.data);
@@ -154,7 +156,7 @@ const NptelContent = ({ subtopic }) => {
               style={{ border: "1px solid #ccc", borderRadius: "8px" }}
             >
               <source
-                src={`http://localhost:5000/api/video?path=${encodeURIComponent(selectedVideo)}`}
+                src={`${BASE_URL}/api/video?path=${encodeURIComponent(selectedVideo)}`}
                 type="video/mp4"
               />
               Your browser does not support the video tag.

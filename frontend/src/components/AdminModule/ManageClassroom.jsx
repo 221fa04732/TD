@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const ManageBatch = () => {
   const [batches, setBatches] = useState([]);
@@ -31,7 +33,7 @@ const ManageBatch = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/admin/batches");
+      const res = await axios.get(`${BASE_URL}/api/admin/batches`);
       setBatches(res.data.data);
     } catch (err) {
         
@@ -42,7 +44,7 @@ const ManageBatch = () => {
     if (!batchName.trim()) return alert("Please enter a batch name.");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/admin/batches", {
+      await axios.post(`${BASE_URL}/api/admin/batches`, {
         batchName: batchName,
       });
       setBatchName("");
@@ -58,7 +60,7 @@ const ManageBatch = () => {
     if (!batchName.trim()) return alert("Please enter a batch name.");
     setLoading(true);
     try {
-      await axios.put(`http://localhost:5000/api/admin/batches/${editingId}`, {
+      await axios.put(`${BASE_URL}/api/admin/batches/${editingId}`, {
         batchName: batchName,
       });
       setBatchName("");
@@ -75,7 +77,7 @@ const ManageBatch = () => {
     setLoading(true);
     try {
       const deleteRes = await axios.delete(
-        `http://localhost:5000/api/admin/batches/${id}`
+        `${BASE_URL}/api/admin/batches/${id}`
       );
       fetchBatches();
       alert("Batch deleted successfully.");

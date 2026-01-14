@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 function AddCourse() {
   const navigate = useNavigate();
@@ -20,7 +22,7 @@ function AddCourse() {
 
   // Fetch courses on component mount
   useEffect(() => {
-    axios.get("http://localhost:5000/api/courses").then((response) => {
+    axios.get(`${BASE_URL}/api/courses`).then((response) => {
       setCourses(response.data);
     });
   }, []);
@@ -29,7 +31,7 @@ function AddCourse() {
   useEffect(() => {
     if (selectedCourse) {
       axios
-        .get(`http://localhost:5000/api/branches/${selectedCourse}`)
+        .get(`${BASE_URL}/api/branches/${selectedCourse}`)
         .then((response) => {
           setBranches(response.data);
           setSemesters([]); // Reset dependent dropdowns
@@ -42,7 +44,7 @@ function AddCourse() {
   useEffect(() => {
     if (selectedBranch) {
       axios
-        .get(`http://localhost:5000/api/semesters/${selectedBranch}`)
+        .get(`${BASE_URL}/api/semesters/${selectedBranch}`)
         .then((response) => {
           setSemesters(response.data);
           setSubjects([]);
@@ -54,7 +56,7 @@ function AddCourse() {
   useEffect(() => {
     if (selectedSemester) {
       axios
-        .get(`http://localhost:5000/api/subjects/${selectedSemester}`)
+        .get(`${BASE_URL}/api/subjects/${selectedSemester}`)
         .then((response) => {
           setSubjects(response.data);
         });
@@ -69,7 +71,7 @@ function AddCourse() {
   // If user is adding a new subject
   if (isAddingNewSubject) {
     try {
-      const res = await axios.post("http://localhost:5000/api/subjects/add-subject", {
+      const res = await axios.post(`${BASE_URL}/api/subjects/add-subject`, {
         subjectName: newSubjectName,
         semesterId: selectedSemester,
         branchId: selectedBranch,

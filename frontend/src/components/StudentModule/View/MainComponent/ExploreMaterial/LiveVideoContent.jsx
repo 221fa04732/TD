@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const LiveVideoContent = ({ subtopic, topicId }) => {
   const [liveData, setLiveData] = useState(null);
@@ -9,7 +11,7 @@ const LiveVideoContent = ({ subtopic, topicId }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(`http://localhost:5000/api/live-data`, {
+        const response = await axios.get(`${BASE_URL}/api/live-data`, {
           params: { topicId, subtopic },
         });
 

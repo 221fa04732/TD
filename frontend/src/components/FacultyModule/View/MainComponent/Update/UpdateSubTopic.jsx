@@ -5,6 +5,8 @@ import SpinnerLoader from "../../../../OtherComponent/SpinnerLoader"
 import ComponentError from "../../../../OtherComponent/ComponentError";
 import { Link } from "react-router-dom";
 import { useParams } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function UpdateSubTopic({topicId}){
 
@@ -17,7 +19,7 @@ export default function UpdateSubTopic({topicId}){
 
     const fetchAllSubtopic = async()=>{
         try{
-            const res = await axios.get(`http://localhost:5000/api/faculty/subtopic/${topicId}`)
+            const res = await axios.get(`${BASE_URL}/api/faculty/subtopic/${topicId}`)
             setSubtopic(res.data.result)
         }
         catch(e){
@@ -30,7 +32,7 @@ export default function UpdateSubTopic({topicId}){
 
     const handleAddSubtopic = async()=>{
         try{
-            const res = await axios.post(`http://localhost:5000/api/faculty/addSubtopic`,{
+            const res = await axios.post(`${BASE_URL}/api/faculty/addSubtopic`,{
                 topicId : topicId,
                 subtopicName: subtopicName,
                 sequence : subtopic.length+1
@@ -48,7 +50,7 @@ export default function UpdateSubTopic({topicId}){
 
     const handleUpdateSubtopic = async()=>{
         try{
-            const res = await axios.post(`http://localhost:5000/api/faculty/updateSubtopic`,{
+            const res = await axios.post(`${BASE_URL}/api/faculty/updateSubtopic`,{
                 subtopicId : updateSubtopicId,
                 subtopicName: subtopicName
             })
@@ -66,7 +68,7 @@ export default function UpdateSubTopic({topicId}){
 
     const handleDeleteSubtopic = async(id)=>{
         try{
-            const res = await axios.delete(`http://localhost:5000/api/faculty/deleteSubtopic/${id}`)
+            const res = await axios.delete(`${BASE_URL}/api/faculty/deleteSubtopic/${id}`)
             alert("deleted sucessfully")
         }
         catch(e){
@@ -90,7 +92,7 @@ export default function UpdateSubTopic({topicId}){
         // Prepare payload (array of ids in new order)
         const subtopicOrder = newSubTopic.map((st) => st.id);
         try {
-            await axios.post(`http://localhost:5000/api/faculty/reorder-subtopic`, {        
+            await axios.post(`${BASE_URL}/api/faculty/reorder-subtopic`, {        
                 subtopicOrder, 
             });
         } 

@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import "./ChatBot.css"; // Add CSS for better styling
+const BASE_URL = process.env.REACT_APP_BASE_URL;
 import ShowInChatBox from "./ShowInChatBox";
+
+
 const ChatBot = ({subject,subTopicName, level}) => {
     let prompt = `In the course of "${subject}". Explain about "${subTopicName}". Assume that I am at "${level}" level to learn.`;
     const [messages, setMessages] = useState([]);
@@ -23,7 +26,7 @@ const ChatBot = ({subject,subTopicName, level}) => {
 
         try {
             setInput("");
-            const response = await axios.post("http://localhost:5000/api/chat", { message: input });
+            const response = await axios.post(`${BASE_URL}/api/chat`, { message: input });
             console.log(response.data.response);
             const botMessage = { text: response.data.response, sender: "bot" };
             setMessages((prevMessages) => [...prevMessages, botMessage]);

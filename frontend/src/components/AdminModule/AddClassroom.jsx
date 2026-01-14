@@ -3,6 +3,7 @@ import axios from "axios";
 import { useParams } from "react-router-dom";
 import ViewSubjects from "./ViewSubjects";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 const AddClassroom = () => {
   const { id } = useParams();
@@ -37,7 +38,7 @@ const AddClassroom = () => {
   useEffect(() => {
     setLoading(true);
     axios
-      .get("http://localhost:5000/api/admin/courses")
+      .get(`${BASE_URL}/api/admin/courses`)
       .then((res) => setCourses(res.data))
       .catch(() => alert("Failed to load courses"))
       .finally(() => setLoading(false));
@@ -47,7 +48,7 @@ const AddClassroom = () => {
     if (selectedCourseId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/branches/${selectedCourseId}`)
+        .get(`${BASE_URL}/api/admin/branches/${selectedCourseId}`)
         .then((res) => setBranches(res.data))
         .catch((err) => {
           if (err.response?.status === 404) setBranches([]);
@@ -63,7 +64,7 @@ const AddClassroom = () => {
     if (selectedBranchId) {
       setLoading(true);
       axios
-        .get(`http://localhost:5000/api/admin/semesters/${selectedBranchId}`)
+        .get(`${BASE_URL}/api/admin/semesters/${selectedBranchId}`)
         .then((res) => setSemesters(res.data))
         .catch((err) => {
           if (err.response?.status === 404) setSemesters([]);
@@ -84,7 +85,7 @@ const AddClassroom = () => {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/admin/sections?semId=${selectedSemesterId}&batchId=${id}`
+        `${BASE_URL}/api/admin/sections?semId=${selectedSemesterId}&batchId=${id}`
       );
       setSections(res.data.result);
     } catch (err) {
@@ -99,7 +100,7 @@ const AddClassroom = () => {
     if (!sectionName.trim()) return alert("Enter section name");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/admin/sections", {
+      await axios.post(`${BASE_URL}/api/admin/sections`, {
         sectionName,
         semesterId: selectedSemesterId,
         batchId: id
@@ -118,7 +119,7 @@ const AddClassroom = () => {
     setLoading(true);
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/sections/${editingSection}`,
+        `${BASE_URL}/api/admin/sections/${editingSection}`,
         {
           sectionName,
         }
@@ -137,7 +138,7 @@ const AddClassroom = () => {
     setLoading(true);
     try {
       const deleteRes = await axios.delete(
-        `http://localhost:5000/api/admin/sections/${id}`
+        `${BASE_URL}/api/admin/sections/${id}`
       );
         fetchSections();
         alert("Section deleted successfully.");

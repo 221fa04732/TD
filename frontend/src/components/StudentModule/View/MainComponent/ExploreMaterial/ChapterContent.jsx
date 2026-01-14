@@ -8,6 +8,8 @@ import RatingTooltip from "./Function/RatingTooltip";
 import LiveVideoContent from "./LiveVideoContent";
 import MainBot from "../../../../DeepSeek/MainBot";
 import AttempTest from "../../../../Assessment/GiveAssessment/AttempTest";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const VideoModal = ({ videoUrl, onClose }) => {
   return (
@@ -41,7 +43,7 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
     const fetchData = async () => {
       try {
         const chaptersResponse = await axios.get(
-          `http://localhost:5000/api/subjects/${subject}`
+          `${BASE_URL}/api/subjects/${subject}`
         );
         setSubjectName(chaptersResponse.data[0].subjectName);
 

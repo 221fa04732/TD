@@ -3,6 +3,8 @@ import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeadphones, faHomeLg } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const months = [
     "January", "February", "March", "April", "May", "June",
@@ -28,7 +30,7 @@ function MannKiBaat() {
 
     const fetchYears = async () => {
         try {
-            const response = await axios.get(`http://localhost:5000/api/mannKiBaat/yearList?langCode=${lang}`);
+            const response = await axios.get(`${BASE_URL}/api/mannKiBaat/yearList?langCode=${lang}`);
             const sorted = response.data.sort();
             console.log("sorted",sorted);
             setYears(sorted);
@@ -43,7 +45,7 @@ function MannKiBaat() {
 
     const fetchFiles = async (year) => {
         try {
-            const response = await axios.get(`http://localhost:5000/api/mannKiBaat/fileInfo?langCode=${lang}&year=${year}`);
+            const response = await axios.get(`${BASE_URL}/api/mannKiBaat/fileInfo?langCode=${lang}&year=${year}`);
             setFiles(response.data.sort());
         } catch (err) {
             console.error(err);
@@ -58,7 +60,7 @@ function MannKiBaat() {
 
     const playAudio = (file) => {
         const monthIndex = parseInt(file.split(".")[0]) - 1;
-        const audioUrl = `http://localhost:5000/api/mannKiBaat/getMannKiBaat/${lang}/${selectedYear}/${file}`;
+        const audioUrl = `${BASE_URL}/api/mannKiBaat/getMannKiBaat/${lang}/${selectedYear}/${file}`;
         setAudioSrc(audioUrl);
         setShowModal(true);
     };

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const UpdateFacultyProfile = ({ username }) => {
   const [profile, setProfile] = useState({
@@ -17,7 +19,7 @@ const UpdateFacultyProfile = ({ username }) => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/faculty/${username}`);
+        const res = await axios.get(`${BASE_URL}/api/faculty/${username}`);
         setProfile({
           name: res.data.name,
           email: res.data.email,
@@ -43,7 +45,7 @@ const UpdateFacultyProfile = ({ username }) => {
   e.preventDefault();
   try {
     const res = await axios.put(
-      `http://localhost:5000/api/faculty/update-profile/${username}`,
+      `${BASE_URL}/api/faculty/update-profile/${username}`,
       profile
     );
     alert(res.data.message); // Show success message
@@ -69,7 +71,7 @@ const UpdateFacultyProfile = ({ username }) => {
     }
 
     try {
-      const res = await axios.put(`http://localhost:5000/api/faculty/change-password/${username}`, {
+      const res = await axios.put(`${BASE_URL}/api/faculty/change-password/${username}`, {
         oldPassword,
         newPassword,
       });

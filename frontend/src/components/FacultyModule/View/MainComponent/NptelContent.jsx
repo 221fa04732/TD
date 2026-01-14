@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const NptelContent = ({ subject, onVideoDataChange, onFolderNameChange }) => {
   const [videoForms, setVideoForms] = useState([]);
@@ -28,7 +30,7 @@ const NptelContent = ({ subject, onVideoDataChange, onFolderNameChange }) => {
     const fetchVideoNames = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/nptelvideos/${subject}`
+          `${BASE_URL}/api/nptelvideos/${subject}`
         );
         setVideoNames(response.data[0]);
         setFolderName(response.data[1]);

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Loader from "../OtherComponent/Loader";
 import ErrorPage from "../OtherComponent/Error";
 import { Link } from "react-router-dom";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function StudentList() {
   const [users, setUsers] = useState([]);
@@ -18,7 +20,7 @@ export default function StudentList() {
     setDeleteLoading(true);
     setDeletingId(id);
     try {
-      await axios.delete(`http://localhost:5000/api/admin/deleteUser/${id}`);
+      await axios.delete(`${BASE_URL}/api/admin/deleteUser/${id}`);
       fetchAllUsers();
     } catch (e) {
       setDeleteError(true);
@@ -32,7 +34,7 @@ export default function StudentList() {
     setError(false);
     setLoading(true);
     try {
-      const res = await axios.get('http://localhost:5000/api/admin/alluser');
+      const res = await axios.get(`${BASE_URL}/api/admin/alluser`);
       setUsers(res.data.data);
     } catch (e) {
       setError(true);

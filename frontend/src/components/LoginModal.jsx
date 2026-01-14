@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 const LoginPage = () => {
   const [selectedRole, setSelectedRole] = useState('student');
@@ -64,11 +65,12 @@ const LoginPage = () => {
   };
 
   const handleSubmit = async(e) => {
+    console.log(BASE_URL)
     e.preventDefault();
     setLoader(true)
     setError(false)
     try{
-      const res = await axios.post('http://localhost:5000/api/login',{
+      const res = await axios.post(`${BASE_URL}/api/login`,{
          username : formData.username, 
          password : formData.password, 
          role : selectedRole

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function ViewSubjects({ sectionId }) {
   const [subjects, setSubjects] = useState([]);
@@ -16,7 +18,7 @@ export default function ViewSubjects({ sectionId }) {
 
   const handleAddSubject = async () => {
     try {
-      const response = await axios.post(`http://localhost:5000/api/admin/classroom/add-subject`,{
+      const response = await axios.post(`${BASE_URL}/api/admin/classroom/add-subject`,{
         sectionId: sectionId,
         subjectId: Number(addSelectSubjectId)
       });
@@ -36,7 +38,7 @@ export default function ViewSubjects({ sectionId }) {
 
   const handleAssignFaculty = async () => {
     try {
-      const response = await axios.put(`http://localhost:5000/api/admin/classroom/assign-faculty`,{
+      const response = await axios.put(`${BASE_URL}/api/admin/classroom/assign-faculty`,{
         facultyId: selectedFaculty, 
         classroomId: selectedSubjectId
       });
@@ -57,7 +59,7 @@ export default function ViewSubjects({ sectionId }) {
   const fetchFaculty = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/admin/faculty`
+        `${BASE_URL}/api/admin/faculty`
       );
       setFaculty(response.data)
     } 
@@ -69,7 +71,7 @@ export default function ViewSubjects({ sectionId }) {
   const fetchAllSubject = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/admin/allSubject`
+        `${BASE_URL}/api/admin/allSubject`
       );
       setAllSubject(response.data.result)
     } 
@@ -83,7 +85,7 @@ export default function ViewSubjects({ sectionId }) {
     setError(false);
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/admin/classroom/${sectionId}`
+        `${BASE_URL}/api/admin/classroom/${sectionId}`
       );
       setSubjects(response.data);
     } 
@@ -98,7 +100,7 @@ export default function ViewSubjects({ sectionId }) {
   const handleDelete = async (id) => {
     try {
       await axios.delete(
-        `http://localhost:5000/api/admin/classroom/${id}`
+        `${BASE_URL}/api/admin/classroom/${id}`
       );
       fetchSubjects() 
       alert("Subject removed from section successfully");
@@ -111,7 +113,7 @@ export default function ViewSubjects({ sectionId }) {
   const handleDeleteFaculty = async (id) => {
     try {
       await axios.delete(
-        `http://localhost:5000/api/admin/classroom/faculty/${id}`
+        `${BASE_URL}/api/admin/classroom/faculty/${id}`
       );
       fetchSubjects() 
       alert("faculty removed");

@@ -4,6 +4,8 @@ import axios from "axios";
 import Loader from '../../../../OtherComponent/Loader'
 import ErrorPage from "../../../../OtherComponent/Error";
 import Footer from '../../../../OtherComponent/Footer'
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function AddContent(){
 
@@ -17,7 +19,7 @@ export default function AddContent(){
     setLoader(true)
     setError(false)
     try{
-      const res = await axios.get(`http://localhost:5000/api/faculty/subtopicName/${subtopicId}`)
+      const res = await axios.get(`${BASE_URL}/api/faculty/subtopicName/${subtopicId}`)
       setSubtopicName(res.data.result[0].subtopicName)
       fetchContent()
     }
@@ -29,7 +31,7 @@ export default function AddContent(){
 
   const fetchContent = async()=>{
     try{
-      const res = await axios.get(`http://localhost:5000/api/faculty/content/${subtopicId}`)
+      const res = await axios.get(`${BASE_URL}/api/faculty/content/${subtopicId}`)
       setContent(res.data.result)
     }
     catch(e){
@@ -366,7 +368,7 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
 
   const fetchNPTELVideos = async() =>{
     try{
-      const res = await axios.get('http://localhost:5000/api/faculty/nptel-videos')
+      const res = await axios.get(`${BASE_URL}/api/faculty/nptel-videos`)
       setNptelvideos(res.data.result)
     }
     catch{
@@ -377,7 +379,7 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
   const handleAddContent = async(e) =>{
     e.preventDefault();
     try{
-      await axios.post('http://localhost:5000/api/faculty/addContent',{
+      await axios.post(`${BASE_URL}/api/faculty/addContent`,{
         subtopicId : subtopicId, 
         level : contentType === 'basic' ? 'basic' : contentType === 'intermediate' ? 'intermediate' : contentType === 'advance' ? 'advance' : level, 
         title : title, 

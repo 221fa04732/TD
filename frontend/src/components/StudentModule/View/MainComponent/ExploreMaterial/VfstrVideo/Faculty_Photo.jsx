@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import "./Faculty_Photo.css";
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
+
 const Faculty_Photo = ({ name }) => {
   const [image, setImage] = useState(null);
   const [message, setMessage] = useState("");
@@ -9,7 +12,7 @@ const Faculty_Photo = ({ name }) => {
     if (name) {
       const fetchFacultyImage = async () => {
         try {
-          const imageUrl = `http://localhost:5000/api/faculty/image/${name}`;
+          const imageUrl = `${BASE_URL}/api/faculty/image/${name}`;
           setImage(imageUrl);
           setMessage("");
         } catch (error) {

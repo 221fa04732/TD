@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const LiveChannelProgramGuide = () => {
   const [schedule, setSchedule] = useState([]);
@@ -7,7 +9,7 @@ const LiveChannelProgramGuide = () => {
   useEffect(() => {
     const fetchSchedule = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/schedule');
+        const response = await fetch(`${BASE_URL}/api/schedule`);
         const data = await response.json();
         setSchedule(data);
         console.log('Schedule:', data);

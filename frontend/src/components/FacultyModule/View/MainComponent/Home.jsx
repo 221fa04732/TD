@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import Loader from '../../../OtherComponent/Loader'
 import ErrorPage from '../../../OtherComponent/Error'
+const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 const Home = () => {
   const [userData, setUserData] = useState(null);
@@ -18,7 +19,7 @@ const Home = () => {
     if (!facultyId) return;
     setClassroomLoading(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/faculty/classroom/${facultyId}`);
+      const res = await axios.get(`${BASE_URL}/api/faculty/classroom/${facultyId}`);
       setClassRoom(res.data.result || []);
     } catch (e) {
       console.error('Error fetching classroom:', e);

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import axios from 'axios'
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function Sidebar({handleSubtopicSelect}){
 
@@ -10,7 +12,7 @@ export default function Sidebar({handleSubtopicSelect}){
    
     const fetchAllChapter = async()=>{
         try{
-            const res= await axios.get(`http://localhost:5000/api/student/chapter/${id}`)
+            const res= await axios.get(`${BASE_URL}/api/student/chapter/${id}`)
             setChapter(res.data.result)
         }
         catch(e){
@@ -77,7 +79,7 @@ const TopicList = ({chapterId, handleSubtopicSelect}) => {
 
     const fetchAllTopic = async()=>{
         try{
-            const res= await axios.get(`http://localhost:5000/api/student/topic/${chapterId}`)
+            const res= await axios.get(`${BASE_URL}/api/student/topic/${chapterId}`)
             setTopic(res.data.result)
         }
         catch(e){
@@ -136,7 +138,7 @@ const SubTopicList = ({topicId, handleSubtopicSelect}) => {
 
     const fetchAllSubtopic = async()=>{
         try{
-            const res= await axios.get(`http://localhost:5000/api/student/subtopic/${topicId}`)
+            const res= await axios.get(`${BASE_URL}/api/student/subtopic/${topicId}`)
             setSubtopic(res.data.result)
         }
         catch(e){

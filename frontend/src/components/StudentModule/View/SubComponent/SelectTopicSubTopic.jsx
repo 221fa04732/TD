@@ -3,6 +3,8 @@ import axios from 'axios';
 import ChapterContent from '../MainComponent/ExploreMaterial/ChapterContent';
 import '../../Css/TwoColumnPage.css';
 import './SelectTopicSubTopic.css';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const SelectTopicSubTopic = ({ selectedSubject, username, onSubtopicSelect }) => {
   // console.log("Selected Subject:", selectedSubject, "Username:", username, "onSubtopicSelect:", onSubtopicSelect);
@@ -19,12 +21,12 @@ const SelectTopicSubTopic = ({ selectedSubject, username, onSubtopicSelect }) =>
       
       try {
         setLoading(true);
-        const chaptersRes = await axios.get(`http://localhost:5000/api/chapter/${selectedSubject}`);
+        const chaptersRes = await axios.get(`${BASE_URL}/api/chapter/${selectedSubject}`);
         setChapters(chaptersRes.data.chapter);
         
         const topicsData = {};
         for (const chapter of chaptersRes.data.chapter) {
-          const topicsRes = await axios.get(`http://localhost:5000/api/topics/${chapter.id}`);
+          const topicsRes = await axios.get(`${BASE_URL}/api/topics/${chapter.id}`);
           topicsData[chapter.id] = topicsRes.data.topics;
         }
         setTopics(topicsData);
@@ -32,7 +34,7 @@ const SelectTopicSubTopic = ({ selectedSubject, username, onSubtopicSelect }) =>
         const subtopicsData = {};
         for (const chapter of chaptersRes.data.chapter) {
           for (const topic of topicsData[chapter.id] || []) {
-            const subtopicsRes = await axios.get(`http://localhost:5000/api/subtopics/${topic.id}`);
+            const subtopicsRes = await axios.get(`${BASE_URL}/api/subtopics/${topic.id}`);
             subtopicsData[topic.id] = subtopicsRes.data;
           }
         }
@@ -69,7 +71,7 @@ const SelectTopicSubTopic = ({ selectedSubject, username, onSubtopicSelect }) =>
     setLoading(true);
     setSelectedSubtopicId(subtopic.id);
     try {
-      const response = await axios.get(`http://localhost:5000/api/content/${subtopic.id}`);
+      const response = await axios.get(`${BASE_URL}/api/content/${subtopic.id}`);
       setContent(response.data);
     } catch (error) {
       console.error('Error fetching content:', error);

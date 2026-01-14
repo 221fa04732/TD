@@ -6,6 +6,8 @@ import ErrorPage from '../../../../OtherComponent/Error'
 import { Link } from "react-router-dom"
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import UpdateTopic from "./UpdateTopic"
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 export default function UpdateChapter(){
 
@@ -23,7 +25,7 @@ export default function UpdateChapter(){
         setLoader(true)
         setError(false)
         try{
-            const res = await axios.get(`http://localhost:5000/api/faculty/subjectName/${id}`)
+            const res = await axios.get(`${BASE_URL}/api/faculty/subjectName/${id}`)
             setSubjectName(res.data.result[0].subjectName)
             setSubjectCode(res.data.result[0].subjectCode)
         }
@@ -35,7 +37,7 @@ export default function UpdateChapter(){
 
     const fetchAllChapter = async()=>{
         try{
-            const res = await axios.get(`http://localhost:5000/api/faculty/chapter/${id}`)
+            const res = await axios.get(`${BASE_URL}/api/faculty/chapter/${id}`)
             setChapters(res.data.result)
         }
         catch(e){
@@ -48,7 +50,7 @@ export default function UpdateChapter(){
 
     const handleAddChapter = async()=>{
         try{
-            const res = await axios.post(`http://localhost:5000/api/faculty/addChapter`,{
+            const res = await axios.post(`${BASE_URL}/api/faculty/addChapter`,{
                 classroomId : id,
                 chapterName: chapterName,
                 sequence : chapters.length+1
@@ -66,7 +68,7 @@ export default function UpdateChapter(){
 
     const handleUpdateChapter = async()=>{
         try{
-            const res = await axios.post(`http://localhost:5000/api/faculty/updateChapter`,{
+            const res = await axios.post(`${BASE_URL}/api/faculty/updateChapter`,{
                 chapterId : updateChapterId,
                 chapterName: chapterName
             })
@@ -84,7 +86,7 @@ export default function UpdateChapter(){
 
     const handleDeleteChapter = async(id)=>{
         try{
-            const res = await axios.delete(`http://localhost:5000/api/faculty/deleteChapter/${id}`)
+            const res = await axios.delete(`${BASE_URL}/api/faculty/deleteChapter/${id}`)
             alert("deleted sucessfully")
         }
         catch(e){
@@ -108,7 +110,7 @@ export default function UpdateChapter(){
         // Prepare payload (array of ids in new order)
         const chapterOrder = newChapters.map((c) => c.id);
         try {
-            await axios.post(`http://localhost:5000/api/faculty/reorder-chapters`, {        
+            await axios.post(`${BASE_URL}/api/faculty/reorder-chapters`, {        
                 chapterOrder, 
             });
             await fetchAllChapter();

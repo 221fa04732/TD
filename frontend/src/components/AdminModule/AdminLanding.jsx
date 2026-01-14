@@ -18,6 +18,8 @@ import {
   faChalkboardTeacher
   
 } from '@fortawesome/free-solid-svg-icons';
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 
 const AdminDashboard = () => {
   const [data, setAdminData] = useState(null)
@@ -42,7 +44,7 @@ const AdminDashboard = () => {
     setLoader(true)
     setError(false)
     try {
-        const res = await axios.get('http://localhost:5000/api/admin/admin-dashboard')
+        const res = await axios.get(`${BASE_URL}/api/admin/admin-dashboard`)
         setAdminData(res.data)
     }
     catch(e) {
