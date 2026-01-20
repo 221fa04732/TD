@@ -1,6 +1,9 @@
-const express = require("express");
+const express = require('express')
 const router = express.Router();
 const db = require("../config/db");
+const { GoogleGenAI } = require("@google/genai");
+
+const ai = new GoogleGenAI({});
 
 router.get('/info/:id', async(req, res)=>{
     const { id } = req.params;
@@ -97,6 +100,60 @@ router.get("/content/:id", async (req, res) => {
     } 
     catch (err) {
         res.status(500).json({ error: err.message });
+    }
+});
+
+router.post("/chat", async (req, res) => {
+  try {
+    const { query , previousChat } = req.body;
+
+    if (!query) {
+      return res.status(400).json({ message: "Query is required" });
+    }
+
+    const systemPrompt = `
+        You are an educational AI assistant.
+
+        Your responsibilities:
+        - Answer the user's question clearly and accurately.
+        - Adapt the explanation to the learner's level if possible.
+        - Use previous chat context ONLY if it helps clarify the current question.
+        - Keep responses structured and easy to understand.
+        - Avoid unnecessary verbosity.
+        - Do not fabricate facts.
+        - If the question is unclear, ask for clarification.
+
+        Context:
+        Previous conversation may be provided for reference.`;
+
+        const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [
+            {
+            role: "user",
+            parts: [
+                {
+                text: `
+                    SYSTEM_PROMPT:
+                    ${systemPrompt}
+
+                    PREVIOUS_CHAT:
+                    ${JSON.stringify(previousChat || [])}
+
+                    USER_QUERY:
+                    ${query} `,
+                },
+            ],
+            },
+        ],
+        });
+
+        return res.status(200).json({
+        answer: response.text?.trim(),
+        });
+    } 
+    catch (err) {
+        return res.status(500).json({ message: "Server error" });
     }
 });
 

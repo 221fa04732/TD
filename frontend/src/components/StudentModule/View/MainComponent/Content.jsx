@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react"
 import ErrorPage from '../../../OtherComponent/Error'
 import Loader from '../../../OtherComponent/Loader'
+import ChatbotDilogue from "./ChatbotDialogue";
 import axios from "axios"
-import { FaYoutube, FaLink, FaRobot  } from "react-icons/fa";
+import { FaYoutube, FaLink  } from "react-icons/fa";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
-export default function Content({subtopicId}){
+export default function Content({subtopicId, topicName, subjectName}){
 
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
@@ -72,7 +73,7 @@ export default function Content({subtopicId}){
     }
 
     return(<div className="flex flex-col">
-        <DisplayEcontent basicContent={basicContent} intermediateContent={intermediateContent} advanceContent={advanceContent} />
+        <DisplayEcontent basicContent={basicContent} intermediateContent={intermediateContent} advanceContent={advanceContent} subjectName={subjectName} topicName={topicName}/>
         <DisplayNPTELandVFSTRandCdot nptelContent={nptelContent} vfstrContent={vfstrContent} cdotContent={cdotContent} />   
     </div>)
 }
@@ -165,7 +166,7 @@ const DisplayNPTELandVFSTRandCdot = ({nptelContent, vfstrContent, cdotContent}) 
   </div>
 )}
 
-const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) => {
+const DisplayEcontent = ({basicContent, intermediateContent, advanceContent, subjectName, topicName}) => {
   return (<div>
     <div className="bg-gradient-to-r from-slate-50 to-slate-100  border border-slate-300 shadow-sm overflow-hidden">
       <div className="bg-gradient-to-r from-slate-800 to-slate-900 text-white font-semibold py-3 px-6 flex items-center gap-3 border-b border-slate-700">
@@ -175,8 +176,8 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
         E-Content from Internet
       </div>
       <div className="grid grid-cols-3 divide-x divide-slate-300">
-        <div className="p-0">
-          <div className="bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
+        <div className="min-h-96 flex flex-col justify-start items-center">
+          <div className="w-full bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
@@ -184,7 +185,7 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
               <span>Basic Level</span>
             </div>
           </div>
-          <div className="px-3 py-8 flex flex-col justify-between gap-6">
+          <div className="h-full px-3 py-8 flex flex-col justify-between gap-6">
             {basicContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
@@ -192,14 +193,11 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
                     <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
                 ))}
             </div>)}
-            {basicContent.length ? (<button className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-lg hover:opacity-90 transition shadow-md">
-                <FaRobot className="text-lg" />
-                <span>AI Generated Content</span>
-            </button>) : null}
+            {basicContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'basic'}/> : null }
           </div>
         </div>
-        <div className="p-0">
-          <div className="bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
+        <div className="min-h-96 flex flex-col justify-start items-center">
+          <div className="w-full bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
@@ -207,7 +205,7 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
               <span>Intermediate Level</span>
             </div>
           </div>
-          <div className="px-3 py-8 flex flex-col justify-between gap-6">
+          <div className="h-full px-3 py-8 flex flex-col justify-between gap-6">
             {intermediateContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
@@ -215,14 +213,11 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
                     <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
                 ))}
             </div>)}
-            {intermediateContent.length ? (<button className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-lg hover:opacity-90 transition shadow-md">
-                <FaRobot className="text-lg" />
-                <span>AI Generated Content</span>
-            </button>) : null}
+            { intermediateContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'intermediate'}/> : null }
           </div> 
         </div>
-        <div className="p-0">
-          <div className="bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
+        <div className="min-h-96 flex flex-col justify-start items-center">
+          <div className="w-full bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
@@ -230,7 +225,7 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
               <span>Advance Level</span>
             </div>
           </div>
-          <div className="px-3 py-8 flex flex-col justify-between gap-6">
+          <div className="h-full px-3 py-8 flex flex-col justify-between gap-6">
             {advanceContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
@@ -238,10 +233,7 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent}) =>
                     <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
                 ))}
             </div>)}
-            {advanceContent.length ? (<button className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-lg hover:opacity-90 transition shadow-md">
-                <FaRobot className="text-lg" />
-                <span>AI Generated Content</span>
-            </button>) : null}
+            { advanceContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'advance'}/> : null }
           </div>
         </div>
       </div>

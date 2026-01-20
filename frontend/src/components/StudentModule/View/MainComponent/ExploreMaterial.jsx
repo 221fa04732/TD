@@ -13,6 +13,7 @@ export default function ExploreMaterial(){
     const { id } = useParams() 
     const [subjectName, setSubjectName] = useState('')
     const [subjectCode, setSubjectCode] = useState('')
+    const [topicName, setTopicName] = useState('')
     const [subtopicId, setSubtopicId] = useState(null)
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
@@ -86,10 +87,10 @@ export default function ExploreMaterial(){
                     </div>
                 </div>
                 <div className="fixed w-64 top-24 bottom-0 left-0 z-40 overflow-y-scroll overflow-x-hidden thin-scrollbar bg-white/95 backdrop-blur-sm border-r border-gray-200 shadow-sm">
-                    <Sidebar handleSubtopicSelect={handleSubtopicSelect} />
+                    <Sidebar handleSubtopicSelect={handleSubtopicSelect} setTopicName={setTopicName}/>
                 </div>
                 <div className='w-full ml-64 mt-10'>
-                    <Content subtopicId={subtopicId} />
+                    <Content subtopicId={subtopicId} subjectName={subjectName} topicName={topicName}/>
                 </div>
             </div>
         </div>

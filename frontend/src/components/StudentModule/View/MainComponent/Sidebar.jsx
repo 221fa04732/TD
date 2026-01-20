@@ -4,7 +4,7 @@ import axios from 'axios'
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
-export default function Sidebar({handleSubtopicSelect}){
+export default function Sidebar({handleSubtopicSelect, setTopicName}){
 
     const { id } = useParams()
     const [chapter, setChapter] = useState([])
@@ -63,7 +63,7 @@ export default function Sidebar({handleSubtopicSelect}){
                     </div>
                     {openChapterId.includes(chapter.id) && (
                         <div className="ml-1.5 pl-1 mt-1.5 border-l border-gray-200">
-                            <TopicList chapterId={chapter.id} handleSubtopicSelect={handleSubtopicSelect} />
+                            <TopicList chapterId={chapter.id} handleSubtopicSelect={handleSubtopicSelect} setTopicName={setTopicName}/>
                         </div>
                     )}
                 </div>
@@ -72,7 +72,7 @@ export default function Sidebar({handleSubtopicSelect}){
     </div>
 )}
 
-const TopicList = ({chapterId, handleSubtopicSelect}) => {
+const TopicList = ({chapterId, handleSubtopicSelect, setTopicName}) => {
 
     const [topic, setTopic] = useState([])
     const [openTopicId, setOpenTopicId] = useState([])
@@ -124,7 +124,7 @@ const TopicList = ({chapterId, handleSubtopicSelect}) => {
                 </div> 
                 {openTopicId.includes(topic.id) && (
                     <div className="ml-1  pl-0.5 mt-1 border-l border-gray-200">
-                        <SubTopicList topicId={topic.id} handleSubtopicSelect={handleSubtopicSelect}/>
+                        <SubTopicList topicId={topic.id} handleSubtopicSelect={handleSubtopicSelect} setTopicName={setTopicName}/>
                     </div>
                 )}
             </div>
@@ -132,7 +132,7 @@ const TopicList = ({chapterId, handleSubtopicSelect}) => {
     </div>
 )}
 
-const SubTopicList = ({topicId, handleSubtopicSelect}) => {
+const SubTopicList = ({topicId, handleSubtopicSelect, setTopicName}) => {
 
     const [subtopic, setSubtopic] = useState([])
 
@@ -153,7 +153,10 @@ const SubTopicList = ({topicId, handleSubtopicSelect}) => {
     return(<div className="space-y-1">
         {subtopic.map((subtopic)=>(
             <div key={subtopic.id}
-                onClick={() => handleSubtopicSelect(subtopic.id)}
+                onClick={() => {
+                    handleSubtopicSelect(subtopic.id) 
+                    setTopicName(subtopic.subtopicName)
+                }}
                 className="group flex items-center gap-2 px-1 py-2 rounded-lg cursor-pointer transition-all duration-200 hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50 hover:border hover:border-emerald-100 active:scale-[0.98]">
                 <div className="p-1 bg-gray-100 group-hover:bg-emerald-100 rounded text-gray-500 group-hover:text-emerald-600 transition-colors duration-200 flex-shrink-0">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
