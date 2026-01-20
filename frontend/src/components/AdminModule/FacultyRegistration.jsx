@@ -11,7 +11,6 @@ const FacultyRegistration = () => {
     name: "",
     email: "",
   });
-  const [file, setFile] = useState(null);
   const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -42,10 +41,6 @@ const FacultyRegistration = () => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleFileChange = (e) => {
-    setFile(e.target.files[0]);
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!formData.username.trim() || !formData.password.trim()) {
@@ -58,9 +53,6 @@ const FacultyRegistration = () => {
     submitData.append("password", formData.password);
     submitData.append("name", formData.name);
     submitData.append("email", formData.email);
-    if (file) {
-      submitData.append("file", file);
-    }
     try {
       const res = await axios.post(`${BASE_URL}/api/faculty-register`, submitData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -72,7 +64,6 @@ const FacultyRegistration = () => {
         name: "",
         email: "",
       });
-      setFile(null);
       fetchFaculty();
     } catch (error) {
       alert("Registration error:");
@@ -185,17 +176,6 @@ const FacultyRegistration = () => {
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1 ml-2">
-                    Faculty Image
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-200 focus:ring-opacity-50 hover:border-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                  />
-                </div>
                 <button
                   type="submit"
                   disabled={loading || !formData.username.trim() || !formData.password.trim()}
@@ -242,25 +222,11 @@ const FacultyRegistration = () => {
                       <div className="flex pl-3">
                         <div className="flex items-center">
                         <div className="relative">
-                            {f.photo ? (
-                              <div className="w-10 h-10 rounded-full overflow-hidden ">
-                                <img 
-                                  src={`${BASE_URL}/api/faculty/image/${f.facultyCode}`} 
-                                  alt={f.username} 
-                                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
-                                  onError={(e) => {
-                                    e.target.style.display = 'none';
-                                    e.target.nextSibling.style.display = 'block';
-                                  }}
-                                />
-                              </div>
-                            ) : (
-                              <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center shadow-md group hover:from-indigo-600 hover:to-purple-700 transition-all duration-300">
-                                <svg className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                              </div>
-                            )}
+                          <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center shadow-md group hover:from-indigo-600 hover:to-purple-700 transition-all duration-300">
+                            <svg className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                          </div>
                           </div>
                         </div>
                         <div className="py-4 px-6 text-sm font-semibold text-slate-800 w-24">{f.facultyCode || "-"}</div>
@@ -268,8 +234,7 @@ const FacultyRegistration = () => {
                        </div> 
                       <button
                         className="inline-flex items-center justify-center rounded-lg border border-rose-500 bg-white px-3 py-2 text-xs font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-opacity-50"
-                        onClick={() => handleDelete(f.id)}
-                      >
+                        onClick={() => handleDelete(f.id)}>
                         <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
