@@ -4,16 +4,33 @@ import axios from "axios";
 import Loader from '../../../../OtherComponent/Loader'
 import ErrorPage from "../../../../OtherComponent/Error";
 import Footer from '../../../../OtherComponent/Footer'
+import { FaYoutube, FaLink  } from "react-icons/fa";
+import VideoPlayer from "../../../../OtherComponent/VideoPlayer";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
 export default function AddContent(){
 
-  const { classroomId, subtopicId } = useParams()
+  const {classroomId, subtopicId, subjectCode } = useParams()
   const [loader, setLoader] = useState(true)
   const [error, setError] = useState(false)
   const [content, setContent] = useState([])
   const [subtopicName, setSubtopicName] = useState(null)
+  const [basicContent, setBasicContent] = useState([])
+  const [intermediateContent, setIntermediateContent] = useState([]);
+  const [advanceContent, setAdvanceContent] = useState([]);
+  const [nptelContent, setNptelContent] = useState([]);
+  const [vfstrContent, setVfstrContent] = useState([]);
+  const [cdotContent, setCdotContent] = useState([]);
+
+  const organizedContent = (content)=>{
+    setBasicContent(content.filter(item => item.contentType === "basic"));
+    setIntermediateContent(content.filter(item => item.contentType === "intermediate"));
+    setAdvanceContent(content.filter(item => item.contentType === "advance"));
+    setNptelContent(content.filter(item => item.contentType === "nptel"));
+    setVfstrContent(content.filter(item => item.contentType === "vfstr"));
+    setCdotContent(content.filter(item => item.contentType === "cdot"));
+  }
   
   const fetchSubtopicName = async()=>{
     setLoader(true)
@@ -50,6 +67,10 @@ export default function AddContent(){
     fetchSubtopicName()
   }, [])
 
+  useEffect(()=>{
+    organizedContent(content)
+  }, [content])
+
   if(loader){
     return(<Loader />)
   }
@@ -61,9 +82,9 @@ export default function AddContent(){
   return(<div className="w-full flex flex-col min-h-screen justify-center items-start">
     <Header subtopicName={subtopicName} classroomId={classroomId} />
     <div className="w-full my-12 min-h-screen flex flex-col justify-start items-center gap-12">
-      <UpdateEcontent subtopicId={subtopicId} />
-      <UpdateNPTELandVFSTR subtopicId={subtopicId} />
-      <UpdateCdotandQuize subtopicId={subtopicId} />
+      <UpdateEcontent subtopicId={subtopicId} basicContent={basicContent} intermediateContent={intermediateContent} advanceContent={advanceContent} fetchContent={fetchContent}/>
+      <UpdateNPTELandVFSTR subtopicId={subtopicId} nptelContent={nptelContent} vfstrContent={vfstrContent} subjectCode={subjectCode}fetchContent={fetchContent} />
+      <UpdateCdotandQuize subtopicId={subtopicId} cdotContent={cdotContent} fetchContent={fetchContent}/>
     </div>
     <div className="w-full"><Footer /></div>
   </div>
@@ -83,14 +104,6 @@ const Header = ({subtopicName, classroomId})=>{
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <Link to={''}
-          className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 px-3 py-1.5 rounded-md bg-indigo-50 hover:bg-indigo-100 transition-colors duration-150 group no-underline">
-          <svg className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          PREVIEW
-        </Link>
         <Link to={`/facultyindex/update/${classroomId}`}
           className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 px-3 py-1.5 rounded-md bg-indigo-50 hover:bg-indigo-100 transition-colors duration-150 group no-underline">
           <svg className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,7 +123,7 @@ const Header = ({subtopicName, classroomId})=>{
   </div>
 )}
 
-const UpdateCdotandQuize = ({subtopicId}) => {
+const UpdateCdotandQuize = ({subtopicId, cdotContent, fetchContent}) => {
 
   const [openModal, setOpenModal] = useState(false);
   const [contentType, setContentType] = useState(null);
@@ -143,8 +156,14 @@ const UpdateCdotandQuize = ({subtopicId}) => {
               </svg>
               Add Content
             </button>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-24 flex items-center justify-center">
-              <div className="text-gray-500 font-bold">No Content</div>
+            <div className="flex flex-col justify-between gap-6">
+              {cdotContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+                <div className="text-gray-500 font-bold">No Content</div>
+              </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
+                  {cdotContent.map((content)=>(
+                      <CdotCard title={content.title} description={content.description} link={content.link} level={content.level} date={content.facultyName} />
+                  ))}
+              </div>)}
             </div>
           </div>
         </div><div className="p-0">
@@ -170,11 +189,11 @@ const UpdateCdotandQuize = ({subtopicId}) => {
         </div>
       </div>
     </div>
-    <AddContentForm open={openModal} onClose={() => setOpenModal(false)} subtopicId={subtopicId} contentType={contentType}/>
+    <AddContentForm open={openModal} onClose={() => setOpenModal(false)} subtopicId={subtopicId} contentType={contentType} fetchContent={fetchContent}/>
   </div>
 )}
 
-const UpdateNPTELandVFSTR = ({subtopicId}) => {
+const UpdateNPTELandVFSTR = ({subtopicId, nptelContent, vfstrContent, subjectCode, fetchContent}) => {
 
   const [openModal, setOpenModal] = useState(false);
   const [contentType, setContentType] = useState(null);
@@ -207,8 +226,14 @@ const UpdateNPTELandVFSTR = ({subtopicId}) => {
               </svg>
               Add Content
             </button>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-24 flex items-center justify-center">
-              <div className="text-gray-500 font-bold">No Content</div>
+            <div className="flex flex-col justify-between gap-6">
+              {nptelContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+                <div className="text-gray-500 font-bold">No Content</div>
+              </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
+                  {nptelContent.map((content)=>(
+                      <NptelCard key={content.id} title={content.title} description={content.description} link={content.link} level={content.level} />
+                  ))}
+              </div>)}
             </div>
           </div>
         </div><div className="p-0">
@@ -230,18 +255,24 @@ const UpdateNPTELandVFSTR = ({subtopicId}) => {
               </svg>
               Add Content
             </button>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-24 flex items-center justify-center">
-              <div className="text-gray-500 font-bold">No Content</div>
+            <div className="flex flex-col justify-between gap-6">
+              {vfstrContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+                <div className="text-gray-500 font-bold">No Content</div>
+              </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
+                  {vfstrContent.map((content)=>(
+                      <VFSTRCard title={content.title} description={content.description} link={content.link} level={content.level} facultyName={content.facultyName} />
+                  ))}
+              </div>)}
             </div>
           </div>
         </div>
       </div>
     </div>
-    <AddContentForm open={openModal} onClose={() => setOpenModal(false)} subtopicId={subtopicId} contentType={contentType} />
+    <AddContentForm open={openModal} onClose={() => setOpenModal(false)} subtopicId={subtopicId} contentType={contentType} subjectCode={subjectCode} fetchContent={fetchContent}/>
   </div>
 )}
 
-const UpdateEcontent = ({subtopicId}) => {
+const UpdateEcontent = ({subtopicId, basicContent, intermediateContent, advanceContent, fetchContent}) => {
 
   const [openModal, setOpenModal] = useState(false);
   const [contentType, setContentType] = useState(null);
@@ -274,8 +305,14 @@ const UpdateEcontent = ({subtopicId}) => {
               </svg>
               Add Content
             </button>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-24 flex items-center justify-center">
-              <div className="text-gray-500 font-bold">No Content</div>
+            <div className="h-full flex flex-col justify-between gap-6">
+              {basicContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+                <div className="text-gray-500 font-bold">No Content</div>
+              </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
+                  {basicContent.map((content)=>(
+                      <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
+                  ))}
+              </div>)}
             </div>
           </div>
         </div>
@@ -298,9 +335,15 @@ const UpdateEcontent = ({subtopicId}) => {
               </svg>
               Add Content
             </button>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-24 flex items-center justify-center">
-              <div className="text-gray-500 font-bold">No Content</div>
-            </div>
+             <div className="h-full flex flex-col justify-between gap-6">
+              {intermediateContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+                <div className="text-gray-500 font-bold">No Content</div>
+              </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
+                  {intermediateContent.map((content)=>(
+                      <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
+                  ))}
+              </div>)}
+            </div> 
           </div>
         </div><div className="p-0">
           <div className="bg-gradient-to-r from-slate-400 to-slate-700 text-white font-semibold py-3 px-4 flex items-center justify-between">
@@ -321,18 +364,24 @@ const UpdateEcontent = ({subtopicId}) => {
               </svg>
               Add Content
             </button>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-24 flex items-center justify-center">
-              <div className="text-gray-500 font-bold">No Content</div>
+            <div className="h-full flex flex-col justify-between gap-6">
+              {advanceContent.length === 0 ? (<div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+                <div className="text-gray-500 font-bold">No Content</div>
+              </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
+                  {advanceContent.map((content)=>(
+                      <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
+                  ))}
+              </div>)}
             </div>
           </div>
         </div>
       </div>
     </div>
-    <AddContentForm open={openModal} onClose={() => setOpenModal(false)} subtopicId={subtopicId} contentType={contentType} />
+    <AddContentForm open={openModal} onClose={() => setOpenModal(false)} subtopicId={subtopicId} contentType={contentType} fetchContent={fetchContent}/>
   </div>
 )}
 
-const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
+const AddContentForm = ({ open, onClose, subtopicId, contentType, subjectCode , fetchContent}) => {
 
   const [level, setLevel] = useState('');
   const [title, setTitle] = useState('');
@@ -340,11 +389,12 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
   const [link, setLink] = useState('');
   const [facultyName, setFacultyName] = useState(null);
   const [nptelvideos, setNptelvideos] = useState([])
+  const [vfstrvideos, setVfstrvideos] = useState([])
   const [nptelId, setnptelId] = useState(null)
+  const [vfstrId, setvfstrId] = useState(null)
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [cdotServer, setCdotServer] = useState('')
-  const [material, setMaterial] = useState('')
 
   const handleClose = ()=>{
     setLevel('')
@@ -357,7 +407,8 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
     setDate("")
     setTime('')
     setCdotServer('')
-    setMaterial('')
+    setVfstrvideos([])
+    setvfstrId('')
     onClose()
   }
 
@@ -368,11 +419,21 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
 
   const fetchNPTELVideos = async() =>{
     try{
-      const res = await axios.get(`${BASE_URL}/api/faculty/nptel-videos`)
+      const res = await axios.get(`${BASE_URL}/api/faculty/nptel-videos/${subjectCode}`)
       setNptelvideos(res.data.result)
     }
     catch{
       console.log('error while fetching nptel videos')
+    }
+  };
+
+  const fetchVFSTRVideos = async() =>{
+    try{
+      const res = await axios.get(`${BASE_URL}/api/faculty/vfstr-videos/${subjectCode}`)
+      setVfstrvideos(res.data.result)
+    }
+    catch{
+      console.log('error while fetching vfstr videos')
     }
   };
 
@@ -384,10 +445,11 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
         level : contentType === 'basic' ? 'basic' : contentType === 'intermediate' ? 'intermediate' : contentType === 'advance' ? 'advance' : level, 
         title : title, 
         description: description, 
-        link : contentType === 'nptel' ? nptelId : contentType === 'cdot' ? cdotServer : contentType === 'vfstr' ? 'video-file path' : link, 
+        link : contentType === 'nptel' ? nptelId : contentType === 'cdot' ? cdotServer : contentType === 'vfstr' ? vfstrId : link, 
         contentType : contentType, 
         facultyName : contentType === 'cdot' ? formatDateTime(date, time) : facultyName
       })
+      fetchContent()
       handleClose()
       alert('content added sucessfully')
     }
@@ -401,6 +463,12 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
       fetchNPTELVideos()
     }
   }, [contentType === 'nptel' && open])
+
+  useEffect(()=>{
+    if(contentType === 'vfstr'){
+      fetchVFSTRVideos()
+    }
+  }, [contentType === 'vfstr' && open])
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "auto";
@@ -428,17 +496,6 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
               className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
               required/>
           </div>
-          { contentType === 'vfstr' && <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
-              Upload Video/Pdf <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="file"
-              onChange={(e) => setMaterial(e.target.files[0])}
-              className="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100
-              border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required/>
-          </div>}
           { contentType === 'nptel' && <div>
             <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
               NPTEL Videos <span className="text-red-500">*</span>
@@ -450,6 +507,21 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
               required>
               <option>Select NPTEL Video</option>
               {nptelvideos.map((video)=>(
+                <option value={video.id}>{video.title}</option>
+              ))}
+            </select>
+          </div>}
+          { contentType === 'vfstr' && <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1 ml-2">
+              VFSTR Videos <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={vfstrId}
+              onChange={(e) => setvfstrId(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white"
+              required>
+              <option>Select VFSTR Video</option>
+              {vfstrvideos.map((video)=>(
                 <option value={video.id}>{video.title}</option>
               ))}
             </select>
@@ -552,4 +624,122 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType }) => {
       </form>
     </div>
   </div>
+)};
+
+const EcontentCard = ({ title, link, description }) => {
+
+  const isYoutube = link.includes("youtube.com") || link.includes("youtu.be");
+
+  return (<div className="w-full border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+        <a href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-blue-600 font-semibold no-underline">
+            {isYoutube ? (<FaYoutube className="text-red-600 text-xl" />) : (
+                <FaLink className="text-gray-600 text-lg" />)}
+            <span>{title}</span>
+        </a>
+        <p className="text-sm text-gray-600 mt-2 ml-2">{description}</p>
+    </div>
+)};
+
+const NptelCard = ({ title, description, link, level }) => {
+  const [videoUrl, setVideoUrl] = useState(null);
+  const [nptelData, setNptelData] = useState(null);
+
+  // 🔹 Fetch only metadata on load
+  const fetchNptelData = async () => {
+    try {
+      const res = await axios.get(
+        `${BASE_URL}/api/faculty/nptel/${link}`
+      );
+
+      const data = res.data.result[0];
+      setNptelData(data);
+    } catch (e) {
+      console.error(e);
+      alert("error while fetching nptel data");
+    }
+  };
+
+  useEffect(() => {
+    if (link) fetchNptelData();
+  }, [link]);
+
+  // 🔹 Open video ONLY on click
+  const handleClick = (e) => {
+    e.preventDefault();
+
+    if (!nptelData) return;
+
+    const url = `http://192.168.10.202:5000/api/video?path=%2Fhome%2Fvignan%2FVideos%2F${encodeURIComponent(
+      nptelData.subjectName
+    )}%2F${encodeURIComponent(nptelData.title)}`;
+
+    setVideoUrl(url);
+  };
+
+  return (
+    <div className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 py-2 hover:shadow-md transition">
+      <a className="no-underline" onClick={handleClick}>
+        <div className="flex flex-col items-start justify-between">
+          <div className="w-full flex justify-between mb-3">
+            <img src="/image/image.png" alt="nptel" className="w-32" />
+            <div className="text-sm font-semibold flex gap-1 items-center">
+              <div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>
+              {level}
+            </div>
+          </div>
+
+          <div className="font-semibold text-blue-600">{title}</div>
+        </div>
+
+        <p className="text-sm text-gray-600">{description}</p>
+      </a>
+
+      {/* 🎬 Video Player */}
+      {videoUrl && (
+        <VideoPlayer
+          url={videoUrl}
+          onClose={() => setVideoUrl(null)}
+        />
+      )}
+    </div>
+  );
+};
+
+const CdotCard = ({ title, description, link, level, date }) => {
+  const server = link === 'server-1' ? "http://172.16.63.7:9080" : link === 'server-2' ? 'http://172.16.63.8:9080' : 'http://172.16.63.9:9080'
+
+  return (<div onClick={() => window.open(server, "_blank")}
+      className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 pt-4 pb-2 hover:shadow-md transition">
+      <div className="flex flex-col items-start justify-between">
+        <div className="w-full flex justify-between items-start mb-3">
+            <img src='/image/cdot_logo.png' alt="nptel" className="h-14 w-20" />
+            <div className="flex flex-col items-end ">
+                <div className="text-sm font-semibold flex gap-1 items-center"><div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>{date}</div>
+                <div className="text-sm font-semibold flex gap-1 items-center"><div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>{level}</div>
+            </div>
+        </div>
+        <div className="font-semibold text-blue-600">{title}</div>  
+      </div>
+      <p className="text-sm text-gray-600">{description}</p>
+    </div>
+)};
+
+const VFSTRCard = ({ title, description, link, level, facultyName }) => {
+  return (<div onClick={() => window.open(link, "_blank")}
+      className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 pb-2 pt-4 hover:shadow-md transition">
+      <div className="flex flex-col items-start justify-between">
+        <div className="w-full flex justify-between items-start mb-3">
+            <img src='/image/logo.svg' alt="nptel" className="w-32" />
+            <div className="flex flex-col items-end ">
+                <div className="text-sm font-semibold flex gap-1 items-center"><div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>{facultyName}</div>
+                <div className="text-sm font-semibold flex gap-1 items-center"><div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>{level}</div>
+            </div>
+        </div>
+        <div className="font-semibold text-blue-600">{title}</div>  
+      </div>
+      <p className="text-sm text-gray-600">{description}</p>
+    </div>
 )};

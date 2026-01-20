@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
-export default function UpdateSubTopic({topicId}){
+export default function UpdateSubTopic({topicId, subjectCode}){
 
     const { id } = useParams()
     const [loader, setLoader] = useState(true)
@@ -173,7 +173,7 @@ export default function UpdateSubTopic({topicId}){
                         {subtopic.map((t, index) => (
                             <Draggable key={t.id} draggableId={`subtopic-${t.id}`} index={index}>
                             {(dragProvided, dragSnapshot) => (
-                                <Link to={`/facultyindex/addContent/${id}/${t.id}`}
+                                <Link to={`/facultyindex/addContent/${subjectCode}/${id}/${t.id}`}
                                 ref={dragProvided.innerRef}
                                 {...dragProvided.draggableProps}
                                 className="flex flex-col items-center justify-center py-2 transition-colors duration-150 no-underline hover:bg-green-50">

@@ -312,9 +312,48 @@ router.post('/addContent', async(req, res)=>{
     }
 })
 
-router.get("/nptel-videos", async (req, res) => {
+router.get("/nptel-videos/:subjectCode", async (req, res) => {
+    const { subjectCode } = req.params;
     try {
-        const [result] = await db.query(`SELECT id, title FROM nptel_videos`);
+        const [result] = await db.query(`SELECT id, title FROM nptel_videos WHERE subjectCode = ? `, [subjectCode]);
+        res.json({ 
+            result
+        });
+    } 
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.get("/nptel/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await db.query(
+      `
+      SELECT 
+        n.id,
+        n.title,
+        s.subjectName
+      FROM nptel_videos n
+      JOIN subjects s 
+        ON n.subjectCode = s.subjectCode
+      WHERE n.id = ?
+      `,
+      [id]
+    );
+
+    res.json({ result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+router.get("/vfstr-videos/:subjectCode", async (req, res) => {
+    const { subjectCode } = req.params;
+    try {
+        const [result] = await db.query(`SELECT id, title FROM vfstr_video WHERE subjectCode = ? `, [subjectCode]);
         res.json({ 
             result
         });

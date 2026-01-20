@@ -278,7 +278,7 @@ export default function UpdateChapter(){
                                 </div>
                                 <div className="w-full ml-6">
                                     {openChapterId.map((items)=> items === chapter.id && (
-                                        <UpdateTopic chapterId={chapter.id} />
+                                        <UpdateTopic chapterId={chapter.id} subjectCode={subjectCode}/>
                                     ))}
                                 </div>
                             </div>

@@ -7,7 +7,7 @@ import ComponentError from "../../../../OtherComponent/ComponentError";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
-export default function UpdateTopic({chapterId}){
+export default function UpdateTopic({chapterId, subjectCode}){
 
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
@@ -235,7 +235,7 @@ export default function UpdateTopic({chapterId}){
                                 </div>
                                 <div className="w-full ml-6">
                                     {openChapterId.map((items)=> items === t.id && (
-                                        <UpdateSubTopic key={`sub-${t.id}`} topicId={t.id} />
+                                        <UpdateSubTopic key={`sub-${t.id}`} topicId={t.id} subjectCode={subjectCode}/>
                                     ))}
                                 </div>
                                 </div>)}

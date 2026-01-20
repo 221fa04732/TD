@@ -55,7 +55,7 @@ function Faculty({ isLoggedIn }) {
       <Route path="/livechannel" element={<LiveChannel />} />
       <Route path="/livechanneltime" element={<LiveChannelTime />} />
       <Route path="/update/:id" element={<UpdateChapter />} />
-      <Route path='/addContent/:classroomId/:subtopicId' element={<AddContent />} />
+      <Route path='/addContent/:subjectCode/:classroomId/:subtopicId' element={<AddContent />} />
       <Route path="/addQuestion" element={<QuestionInsertion />}/>
       <Route path="/fetch-subject-for-question" element={<FetchSubject />} />
       <Route path="/live-channel-program-guide" element={<LiveChannelProgramGuide />} />
