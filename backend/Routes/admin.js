@@ -186,6 +186,24 @@ router.get("/subjects/:semesterId", async (req, res) => {
   }
 });
 
+router.get("/subjects", async (req, res) => {
+  try {
+    const [results] = await db.query(
+      "SELECT * FROM subjects"
+    );
+
+    if (results.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No subjects found for this semester" });
+    }
+
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Add a subject
 router.post("/subjects", async (req, res) => {
   const { subjectName, subjectCode, branchId, semesterId } = req.body;
@@ -245,6 +263,7 @@ router.get("/admin-dashboard", async (req, res) => {
     const batches = await db.query("SELECT COUNT(*) FROM batch")
     const section = await db.query("SELECT COUNT(*) FROM section")
     const classroom = await db.query("SELECT COUNT(*) FROM classroom")
+    const vfstr_video = await db.query('SELECT COUNT(*) FROM vfstr_video')
     res.json({
       branch,
       courses,
@@ -254,7 +273,8 @@ router.get("/admin-dashboard", async (req, res) => {
       nptel_videos,
       batches,
       section,
-      classroom
+      classroom,
+      vfstr_video
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -505,6 +525,37 @@ router.post("/classroom/add-subject", async (req, res) => {
     await db.query("INSERT INTO classroom (sectionId, subjectId) VALUES (?, ?)", [sectionId, subjectId]);
     res.json({ 
       message: "subject added successfully" 
+    });
+  } 
+  catch (err) {
+    res.status(500).json({ 
+      error: err.message 
+    });
+  }
+});
+
+router.post("/add-nptel-videos", async (req, res) => {
+  const { title, subCode } = req.body;
+  try {
+    await db.query("INSERT INTO nptel_videos (title, subjectCode) VALUES (?, ?)", [title, subCode]);
+    res.json({ 
+      message: "video added successfully" 
+    });
+  } 
+  catch (err) {
+    res.status(500).json({ 
+      error: err.message 
+    });
+  }
+});
+
+
+router.post("/add-vfstr-videos", async (req, res) => {
+  const { title, subCode } = req.body;
+  try {
+    await db.query("INSERT INTO vfstr_video (title, subjectCode) VALUES (?, ?)", [title, subCode]);
+    res.json({ 
+      message: "video added successfully" 
     });
   } 
   catch (err) {

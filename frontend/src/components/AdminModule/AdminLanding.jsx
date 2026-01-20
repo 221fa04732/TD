@@ -15,8 +15,8 @@ import {
   faPlus,
   faLayerGroup,  
   faColumns,       
-  faChalkboardTeacher
-  
+  faChalkboardTeacher,
+  faBuilding  
 } from '@fortawesome/free-solid-svg-icons';
 import Footer from '../OtherComponent/Footer';
 const BASE_URL = process.env.REACT_APP_BASE_URL;
@@ -100,12 +100,6 @@ const AdminDashboard = () => {
       color: 'bg-red-500',
     },
     { 
-      title: 'Total NPTEL Videos', 
-      value: data.nptel_videos[0][0]['COUNT(*)'], 
-      icon: faVideo, 
-      color: 'bg-indigo-500',
-    },
-    { 
       title: 'Total Batches', 
       value: data.batches[0][0]['COUNT(*)'],
       icon:  faLayerGroup,  
@@ -122,7 +116,19 @@ const AdminDashboard = () => {
       value: data.classroom[0][0]['COUNT(*)'],
       icon: faChalkboardTeacher, 
       color: 'bg-fuchsia-500',
-    }
+    },
+    { 
+      title: 'Total NPTEL Videos', 
+      value: data.nptel_videos[0][0]['COUNT(*)'], 
+      icon: faVideo, 
+      color: 'bg-indigo-500',
+    },
+    { 
+      title: 'Total VFSTR Videos', 
+      value: data.vfstr_video[0][0]['COUNT(*)'],
+      icon: faBuilding, 
+      color: 'bg-stone-500',
+    },
   ];
 
   const quickActions = [
@@ -167,6 +173,12 @@ const AdminDashboard = () => {
       icon: faUsers, 
       color: 'bg-indigo-100 text-indigo-600',
       path: `${basePath}/students`
+    },
+    { 
+      title: 'Manage Local Content', 
+      icon: faBuilding, 
+      color: 'bg-stone-100 text-stone-600',
+      path: `${basePath}/local-content`
     },
   ];
 

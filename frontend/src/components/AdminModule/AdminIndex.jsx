@@ -11,6 +11,7 @@ import AdminDashboard from './AdminLanding';
 import StudentList from './ManageStudents';
 import ManageClassroom from './ManageClassroom';
 import AddClassroom from './AddClassroom';
+import LocalContent from './LocalContent';
 
 const AdminIndex = () => {
   return (<div className='mt-14'>
@@ -23,6 +24,7 @@ const AdminIndex = () => {
       <Route path="faculty-registration" element= {<FacultyRegistration/>}/>
       <Route path='students' element={<StudentList />} />
       <Route path='manage-classroom' element={<ManageClassroom />} />
+      <Route path='local-content' element={<LocalContent />} />
       <Route path='manage-classroom/:id' element={<AddClassroom />} />
       <Route path="contact" element={<Contact />} />
       <Route path="terms" element={<Terms />} />
