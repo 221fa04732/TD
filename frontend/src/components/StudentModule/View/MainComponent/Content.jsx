@@ -4,6 +4,7 @@ import Loader from '../../../OtherComponent/Loader'
 import ChatbotDilogue from "./ChatbotDialogue";
 import axios from "axios"
 import { FaYoutube, FaLink  } from "react-icons/fa";
+import VideoPlayer from "../../../OtherComponent/VideoPlayer";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
@@ -74,7 +75,8 @@ export default function Content({subtopicId, topicName, subjectName}){
 
     return(<div className="flex flex-col">
         <DisplayEcontent basicContent={basicContent} intermediateContent={intermediateContent} advanceContent={advanceContent} subjectName={subjectName} topicName={topicName}/>
-        <DisplayNPTELandVFSTRandCdot nptelContent={nptelContent} vfstrContent={vfstrContent} cdotContent={cdotContent} />   
+        <DisplayNPTELandVFSTRandCdot nptelContent={nptelContent} vfstrContent={vfstrContent} cdotContent={cdotContent} />  
+        <TestContent />
     </div>)
 }
 
@@ -241,38 +243,128 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent, sub
   </div>
 )}
 
-const EcontentCard = ({ title, link, description }) => {
-
-  const isYoutube = link.includes("youtube.com") || link.includes("youtu.be");
-
-  return (<div className="w-full border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
-        <a href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-blue-600 font-semibold no-underline">
-            {isYoutube ? (<FaYoutube className="text-red-600 text-xl" />) : (
-                <FaLink className="text-gray-600 text-lg" />)}
-            <span>{title}</span>
-        </a>
-        <p className="text-sm text-gray-600 mt-2 ml-2">{description}</p>
+const TestContent = ()=>{
+  return (<div>
+    <div className="bg-gradient-to-r from-slate-50 to-slate-100  border border-slate-300 shadow-sm overflow-hidden">
+      <div className="bg-gradient-to-r from-slate-800 to-slate-900 text-white font-semibold py-3 px-6 flex items-center gap-3 border-b border-slate-700">
+        <svg className="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+        </svg>
+        Assigned Test For This Topic
+      </div>
+      <div className="w-full flex justify-center items-center p-6">
+        <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50/50 p-6 text-center min-h-28 flex items-center justify-center">
+              <div className="text-gray-500 font-bold">No test assign at the moment</div>
+            </div>
+      </div>
     </div>
-)};
+  </div>
+)}
+
+const EcontentCard = ({ title, link, description }) => {
+  const [videoUrl, setVideoUrl] = useState(null);
+
+  const isYoutube =link.includes("youtube.com") || link.includes("youtu.be");
+
+  const handleClick = (e) => {
+    e.preventDefault();
+
+    if (isYoutube) {
+      setVideoUrl(link);
+    } 
+    else {
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  return (<div onClick={handleClick} className="w-full cursor-pointer border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+      <div className="flex flex-col items-start justify-center gap-2 no-underline">
+        <div className="flex gap-2">
+          {isYoutube ? (
+            <FaYoutube className="text-red-600 text-xl" />
+          ) : (
+            <FaLink className="text-gray-600 text-lg" />
+          )}
+          <span className="text-blue-600 font-semibold">{title}</span>
+        </div>
+        <p className="text-sm text-gray-600">{description}</p>
+      </div>
+
+      {/* 🎬 Custom Video Player */}
+      {videoUrl && (
+        <VideoPlayer
+          url={videoUrl}
+          onClose={() => setVideoUrl(null)}
+        />
+      )}
+    </div>
+  );
+};
 
 const NptelCard = ({ title, description, link, level }) => {
-  const nptelUrl = `https://nptel.ac.in/courses/${link}`;
+  const [videoUrl, setVideoUrl] = useState(null);
+  const [nptelData, setNptelData] = useState(null);
 
-  return (<div onClick={() => window.open(nptelUrl, "_blank")}
-      className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 py-2 hover:shadow-md transition">
-      <div className="flex flex-col items-start justify-between">
-        <div className="w-full flex justify-between mb-3">
-            <img src='/image/image.png' alt="nptel" className="w-32" />
-            <div className="text-sm font-semibold flex gap-1 items-center"><div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>{level}</div>
+  // 🔹 Fetch only metadata on load
+  const fetchNptelData = async () => {
+    try {
+      const res = await axios.get(
+        `${BASE_URL}/api/faculty/nptel/${link}`
+      );
+
+      const data = res.data.result[0];
+      setNptelData(data);
+    } catch (e) {
+      console.error(e);
+      alert("error while fetching nptel data");
+    }
+  };
+
+  useEffect(() => {
+    if (link) fetchNptelData();
+  }, [link]);
+
+  // 🔹 Open video ONLY on click
+  const handleClick = (e) => {
+    e.preventDefault();
+
+    if (!nptelData) return;
+
+    const url = `http://192.168.10.202:5000/api/video?path=%2Fhome%2Fvignan%2FVideos%2F${encodeURIComponent(
+      nptelData.subjectName
+    )}%2F${encodeURIComponent(nptelData.title)}`;
+
+    setVideoUrl(url);
+  };
+
+  return (
+    <div className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 py-2 hover:shadow-md transition">
+      <a className="no-underline" onClick={handleClick}>
+        <div className="flex flex-col items-start justify-between">
+          <div className="w-full flex justify-between mb-3">
+            <img src="/image/image.png" alt="nptel" className="w-32" />
+            <div className="text-sm font-semibold flex gap-1 items-center">
+              <div className="bg-green-600 w-1.5 h-1.5 rounded-full"></div>
+              {level}
+            </div>
+          </div>
+
+          <div className="font-semibold text-blue-600">{title}</div>
         </div>
-        <div className="font-semibold text-blue-600">{title}</div>
-      </div>
-      <p className="text-sm text-gray-600">{description}</p>
+
+        <p className="text-sm text-gray-600">{description}</p>
+      </a>
+
+      {/* 🎬 Video Player */}
+      {videoUrl && (
+        <VideoPlayer
+          url={videoUrl}
+          onClose={() => setVideoUrl(null)}
+        />
+      )}
     </div>
-)};
+  );
+};
 
 const CdotCard = ({ title, description, link, level, date }) => {
   const server = link === 'server-1' ? "http://172.16.63.7:9080" : link === 'server-2' ? 'http://172.16.63.8:9080' : 'http://172.16.63.9:9080'
@@ -294,9 +386,42 @@ const CdotCard = ({ title, description, link, level, date }) => {
 )};
 
 const VFSTRCard = ({ title, description, link, level, facultyName }) => {
-  return (<div onClick={() => window.open(link, "_blank")}
-      className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 pb-2 pt-4 hover:shadow-md transition">
-      <div className="flex flex-col items-start justify-between">
+
+  const [videoUrl, setVideoUrl] = useState(null);
+  const [vfstrData, setVfstrData] = useState(null);
+
+  // 🔹 Fetch only metadata on load
+  const fetchVfstrData = async () => {
+    try {
+      const res = await axios.get(
+        `${BASE_URL}/api/faculty/vfstr/${link}`
+      );
+
+      const data = res.data.result[0];
+      setVfstrData(data);
+    } catch (e) {
+      console.error(e);
+      alert("error while fetching nptel data");
+    }
+  };
+
+  useEffect(() => {
+    if (link) fetchVfstrData();
+  }, [link]);
+
+   // 🔹 Open video ONLY on click
+  const handleClick = (e) => {
+    e.preventDefault();
+
+    if (!vfstrData) return;
+
+    const url = `http://192.168.10.202:5000/api/video?path=%2Fhome%2Fvignan%2FVideos%2FVFSTR%2F${encodeURIComponent(  vfstrData.subjectName)}%2F${encodeURIComponent(vfstrData.title)}`;
+
+    setVideoUrl(url);
+  };
+
+  return (<div className="w-full cursor-pointer border border-gray-300 rounded-lg px-4 pb-2 pt-4 hover:shadow-md transition">
+      <a onClick={handleClick} className="flex flex-col items-start justify-between no-underline">
         <div className="w-full flex justify-between items-start mb-3">
             <img src='/image/logo.svg' alt="nptel" className="w-32" />
             <div className="flex flex-col items-end ">
@@ -305,7 +430,15 @@ const VFSTRCard = ({ title, description, link, level, facultyName }) => {
             </div>
         </div>
         <div className="font-semibold text-blue-600">{title}</div>  
-      </div>
-      <p className="text-sm text-gray-600">{description}</p>
+        <p className="text-sm text-gray-600">{description}</p>
+      </a>
+
+      {/* 🎬 Video Player */}
+      {videoUrl && (
+        <VideoPlayer
+          url={videoUrl}
+          onClose={() => setVideoUrl(null)}
+        />
+      )}
     </div>
 )};

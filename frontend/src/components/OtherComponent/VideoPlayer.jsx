@@ -23,15 +23,17 @@ export default function VideoPlayer({ url, onClose }) {
   const type = getVideoType(url);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center">
+    <div onClick={(e) => e.stopPropagation()} className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center">
       <div className="relative bg-black w-[80vw] h-[70vh] rounded-lg overflow-hidden">
 
         {/* CLOSE */}
         <button
-          onClick={onClose}
-          className="absolute top-2 right-2 z-10 bg-black/60 text-white px-2 py-1 rounded"
-        >
-          ✖
+          onClick={(e)=>{
+            e.stopPropagation(); 
+            onClose()
+          }}
+          className="absolute top-2 right-2 z-10 bg-black/60 text-white px-2 py-1 rounded">
+         ✖
         </button>
 
         {/* MP4 PLAYER */}

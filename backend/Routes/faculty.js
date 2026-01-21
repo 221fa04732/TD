@@ -363,4 +363,28 @@ router.get("/vfstr-videos/:subjectCode", async (req, res) => {
     }
 });
 
+router.get("/vfstr/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await db.query(
+      `
+      SELECT 
+        v.id,
+        v.title,
+        s.subjectName
+      FROM vfstr_video v
+      JOIN subjects s 
+        ON v.subjectCode = s.subjectCode
+      WHERE v.id = ?
+      `,
+      [id]
+    );
+
+    res.json({ result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
