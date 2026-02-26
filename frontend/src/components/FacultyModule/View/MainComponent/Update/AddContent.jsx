@@ -695,7 +695,7 @@ const NptelCard = ({ title, description, link, level }) => {
 
     if (!nptelData) return;
 
-    const url = `http://192.168.10.202:5000/api/video?path=%2Fhome%2Fvignan%2FVideos%2F${encodeURIComponent(
+    const url = `http://192.168.10.202:4000/api/video?path=%2Fhome%2Fvignan%2FVideos%2F${encodeURIComponent(
       nptelData.subjectName
     )}%2F${encodeURIComponent(nptelData.title)}`;
 
@@ -780,7 +780,7 @@ const VFSTRCard = ({ title, description, link, level, facultyName }) => {
 
     if (!vfstrData) return;
 
-    const url = `http://192.168.10.202:5000/api/video?path=%2Fhome%2Fvignan%2FVideos%2FVFSTR%2F${encodeURIComponent(  vfstrData.subjectName)}%2F${encodeURIComponent(vfstrData.title)}`;
+    const url = `http://192.168.10.202:4000/api/video?path=%2Fhome%2Fvignan%2FVideos%2FVFSTR%2F${encodeURIComponent(  vfstrData.subjectName)}%2F${encodeURIComponent(vfstrData.title)}`;
 
     setVideoUrl(url);
   };
