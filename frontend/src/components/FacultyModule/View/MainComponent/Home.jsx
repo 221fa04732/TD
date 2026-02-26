@@ -36,10 +36,7 @@ const Home = () => {
   }, [facultyId]);
 
   const facultyFeatures = [
-    { path: "/facultyindex/update", label: "Update Course", icon: "✏️" },
-    { path: "/facultyindex/livechannel", label: "Live Channel", icon: "📡" },
-    { path: "/facultyindex/live-channel-program-guide", label: "Program Guide", icon: "🔄" },
-    { path: "/facultyindex/fetch-subject-for-question", label: "Add Question", icon: "❓" },
+    { path: "/facultyindex/live-channel-program-guide", label: "Program Guide", icon: "✏️" },
   ];
 
   if (loading) {
@@ -147,7 +144,7 @@ const Home = () => {
               <Link
                 to={feature.path}
                 key={index}
-                className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-indigo-300 transition-all duration-300 hover:-translate-y-1">
+                className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-indigo-300 transition-all duration-300 hover:-translate-y-1 no-underline">
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="text-3xl mb-4">{feature.icon}</div>
