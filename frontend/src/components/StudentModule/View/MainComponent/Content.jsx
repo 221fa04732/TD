@@ -5,10 +5,48 @@ import ChatbotDilogue from "./ChatbotDialogue";
 import axios from "axios"
 import { FaYoutube, FaLink  } from "react-icons/fa";
 import VideoPlayer from "../../../OtherComponent/VideoPlayer";
+import Rating from "./ExploreMaterial/Function/Rating";
+import RatingTooltip from "./ExploreMaterial/Function/RatingTooltip";
+import YouTubeVideoIndex from "./ExploreMaterial/Function/YouTubeVideoIndex";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
+function ContentRatingBlock({ contentId, username, refreshKey, onRated }) {
+  return (
+    <div className="mt-3 w-full min-w-0" onClick={(e) => e.stopPropagation()}>
+      <div className="rounded-lg border border-slate-200/90 bg-gradient-to-b from-slate-50/80 to-white px-3 py-2.5 shadow-sm">
+        <div className="flex flex-col gap-3">
+          <div className="min-w-0 w-full max-w-md">
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+              Community
+            </p>
+            <RatingTooltip
+              key={`rt-${contentId}-${refreshKey}`}
+              itemId={contentId}
+            />
+          </div>
+          <div className="border-t border-slate-200/80 pt-3 min-w-0 w-full max-w-md">
+            {username?.username ? (
+              <>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  Your rating
+                </p>
+                <Rating
+                  item={contentId}
+                  username={username.username}
+                  onRated={onRated}
+                />
+              </>
+            ) : (
+              <p className="text-sm text-slate-500">Sign in to add your rating.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-export default function Content({subtopicId, topicName, subjectName}){
+export default function Content({ subtopicId, topicName, subjectName, username }){
 
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
@@ -19,6 +57,11 @@ export default function Content({subtopicId, topicName, subjectName}){
     const [nptelContent, setNptelContent] = useState([]);
     const [vfstrContent, setVfstrContent] = useState([]);
     const [cdotContent, setCdotContent] = useState([]);
+    const [ratingRefresh, setRatingRefresh] = useState({});
+
+    const bumpRatingDisplay = (contentId) => {
+      setRatingRefresh((r) => ({ ...r, [contentId]: (r[contentId] || 0) + 1 }));
+    };
 
 
     const organizedContent = (content)=>{
@@ -74,8 +117,24 @@ export default function Content({subtopicId, topicName, subjectName}){
     }
 
     return(<div className="flex flex-col">
-        <DisplayEcontent basicContent={basicContent} intermediateContent={intermediateContent} advanceContent={advanceContent} subjectName={subjectName} topicName={topicName}/>
-        <DisplayNPTELandVFSTRandCdot nptelContent={nptelContent} vfstrContent={vfstrContent} cdotContent={cdotContent} />  
+        <DisplayEcontent
+          basicContent={basicContent}
+          intermediateContent={intermediateContent}
+          advanceContent={advanceContent}
+          subjectName={subjectName}
+          topicName={topicName}
+          username={username}
+          ratingRefresh={ratingRefresh}
+          bumpRatingDisplay={bumpRatingDisplay}
+        />
+        <DisplayNPTELandVFSTRandCdot
+          nptelContent={nptelContent}
+          vfstrContent={vfstrContent}
+          cdotContent={cdotContent}
+          username={username}
+          ratingRefresh={ratingRefresh}
+          bumpRatingDisplay={bumpRatingDisplay}
+        />
         <TestContent />
     </div>)
 }
@@ -96,7 +155,14 @@ const NoContent = () => {
   );
 };
 
-const DisplayNPTELandVFSTRandCdot = ({nptelContent, vfstrContent, cdotContent}) => {
+const DisplayNPTELandVFSTRandCdot = ({
+  nptelContent,
+  vfstrContent,
+  cdotContent,
+  username,
+  ratingRefresh,
+  bumpRatingDisplay,
+}) => {
   return (<div>
     <div className="bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-300 shadow-sm overflow-hidden">
       <div className="bg-gradient-to-r from-gray-800 to-gray-900 text-white font-semibold py-3 px-6 flex items-center gap-3 border-b border-gray-700">
@@ -120,7 +186,17 @@ const DisplayNPTELandVFSTRandCdot = ({nptelContent, vfstrContent, cdotContent}) 
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
                 {nptelContent.map((content)=>(
-                    <NptelCard key={content.id} title={content.title} description={content.description} link={content.link} level={content.level} />
+                    <NptelCard
+                      key={content.id}
+                      contentId={content.id}
+                      title={content.title}
+                      description={content.description}
+                      link={content.link}
+                      level={content.level}
+                      username={username}
+                      refreshKey={ratingRefresh[content.id] || 0}
+                      onRated={() => bumpRatingDisplay(content.id)}
+                    />
                 ))}
             </div>)}
           </div>
@@ -139,7 +215,18 @@ const DisplayNPTELandVFSTRandCdot = ({nptelContent, vfstrContent, cdotContent}) 
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
                 {vfstrContent.map((content)=>(
-                    <VFSTRCard title={content.title} description={content.description} link={content.link} level={content.level} facultyName={content.facultyName} />
+                    <VFSTRCard
+                      key={content.id}
+                      contentId={content.id}
+                      title={content.title}
+                      description={content.description}
+                      link={content.link}
+                      level={content.level}
+                      facultyName={content.facultyName}
+                      username={username}
+                      refreshKey={ratingRefresh[content.id] || 0}
+                      onRated={() => bumpRatingDisplay(content.id)}
+                    />
                 ))}
             </div>)}
           </div>
@@ -158,7 +245,18 @@ const DisplayNPTELandVFSTRandCdot = ({nptelContent, vfstrContent, cdotContent}) 
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
                 {cdotContent.map((content)=>(
-                    <CdotCard title={content.title} description={content.description} link={content.link} level={content.level} date={content.facultyName} />
+                    <CdotCard
+                      key={content.id}
+                      contentId={content.id}
+                      title={content.title}
+                      description={content.description}
+                      link={content.link}
+                      level={content.level}
+                      date={content.facultyName}
+                      username={username}
+                      refreshKey={ratingRefresh[content.id] || 0}
+                      onRated={() => bumpRatingDisplay(content.id)}
+                    />
                 ))}
             </div>)}
           </div>
@@ -168,7 +266,16 @@ const DisplayNPTELandVFSTRandCdot = ({nptelContent, vfstrContent, cdotContent}) 
   </div>
 )}
 
-const DisplayEcontent = ({basicContent, intermediateContent, advanceContent, subjectName, topicName}) => {
+const DisplayEcontent = ({
+  basicContent,
+  intermediateContent,
+  advanceContent,
+  subjectName,
+  topicName,
+  username,
+  ratingRefresh,
+  bumpRatingDisplay,
+}) => {
   return (<div>
     <div className="bg-gradient-to-r from-slate-50 to-slate-100  border border-slate-300 shadow-sm overflow-hidden">
       <div className="bg-gradient-to-r from-slate-800 to-slate-900 text-white font-semibold py-3 px-6 flex items-center gap-3 border-b border-slate-700">
@@ -192,7 +299,16 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent, sub
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
                 {basicContent.map((content)=>(
-                    <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
+                    <EcontentCard
+                      key={content.id}
+                      contentId={content.id}
+                      title={content.title}
+                      link={content.link}
+                      description={content.description}
+                      username={username}
+                      refreshKey={ratingRefresh[content.id] || 0}
+                      onRated={() => bumpRatingDisplay(content.id)}
+                    />
                 ))}
             </div>)}
             {basicContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'basic'}/> : null }
@@ -212,7 +328,16 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent, sub
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
                 {intermediateContent.map((content)=>(
-                    <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
+                    <EcontentCard
+                      key={content.id}
+                      contentId={content.id}
+                      title={content.title}
+                      link={content.link}
+                      description={content.description}
+                      username={username}
+                      refreshKey={ratingRefresh[content.id] || 0}
+                      onRated={() => bumpRatingDisplay(content.id)}
+                    />
                 ))}
             </div>)}
             { intermediateContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'intermediate'}/> : null }
@@ -232,7 +357,16 @@ const DisplayEcontent = ({basicContent, intermediateContent, advanceContent, sub
               <div className="text-gray-500 font-bold">No Content</div>
             </div>) : (<div className="w-full flex flex-col justify-start items-start gap-4">
                 {advanceContent.map((content)=>(
-                    <EcontentCard key={content.id} title={content.title} link={content.link} description={content.description} />
+                    <EcontentCard
+                      key={content.id}
+                      contentId={content.id}
+                      title={content.title}
+                      link={content.link}
+                      description={content.description}
+                      username={username}
+                      refreshKey={ratingRefresh[content.id] || 0}
+                      onRated={() => bumpRatingDisplay(content.id)}
+                    />
                 ))}
             </div>)}
             { advanceContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'advance'}/> : null }
@@ -261,16 +395,30 @@ const TestContent = ()=>{
   </div>
 )}
 
-const EcontentCard = ({ title, link, description }) => {
+const EcontentCard = ({
+  contentId,
+  title,
+  link,
+  description,
+  username,
+  refreshKey,
+  onRated,
+}) => {
   const [videoUrl, setVideoUrl] = useState(null);
+  const [videoStart, setVideoStart] = useState(0);
 
   const isYoutube =link.includes("youtube.com") || link.includes("youtu.be");
+
+  const openYoutube = (startSec = 0) => {
+    setVideoUrl(link);
+    setVideoStart(Number.isFinite(startSec) ? startSec : 0);
+  };
 
   const handleClick = (e) => {
     e.preventDefault();
 
     if (isYoutube) {
-      setVideoUrl(link);
+      openYoutube(0);
     } 
     else {
       window.open(link, "_blank", "noopener,noreferrer");
@@ -288,20 +436,45 @@ const EcontentCard = ({ title, link, description }) => {
           <span className="text-blue-600 font-semibold">{title}</span>
         </div>
         <p className="text-sm text-gray-600">{description}</p>
+        {isYoutube ? (
+          <YouTubeVideoIndex
+            description={description}
+            onSeek={(sec) => openYoutube(sec)}
+          />
+        ) : null}
       </div>
 
       {/* 🎬 Custom Video Player */}
       {videoUrl && (
         <VideoPlayer
           url={videoUrl}
-          onClose={() => setVideoUrl(null)}
+          startSeconds={videoStart}
+          onClose={() => {
+            setVideoUrl(null);
+            setVideoStart(0);
+          }}
         />
       )}
+      <ContentRatingBlock
+        contentId={contentId}
+        username={username}
+        refreshKey={refreshKey}
+        onRated={onRated}
+      />
     </div>
   );
 };
 
-const NptelCard = ({ title, description, link, level }) => {
+const NptelCard = ({
+  contentId,
+  title,
+  description,
+  link,
+  level,
+  username,
+  refreshKey,
+  onRated,
+}) => {
   const [videoUrl, setVideoUrl] = useState(null);
   const [nptelData, setNptelData] = useState(null);
 
@@ -362,11 +535,27 @@ const NptelCard = ({ title, description, link, level }) => {
           onClose={() => setVideoUrl(null)}
         />
       )}
+      <ContentRatingBlock
+        contentId={contentId}
+        username={username}
+        refreshKey={refreshKey}
+        onRated={onRated}
+      />
     </div>
   );
 };
 
-const CdotCard = ({ title, description, link, level, date }) => {
+const CdotCard = ({
+  contentId,
+  title,
+  description,
+  link,
+  level,
+  date,
+  username,
+  refreshKey,
+  onRated,
+}) => {
   const server = link === 'server-1' ? "http://172.16.63.7:9080" : link === 'server-2' ? 'http://172.16.63.8:9080' : 'http://172.16.63.9:9080'
 
   return (<div onClick={() => window.open(server, "_blank")}
@@ -382,10 +571,26 @@ const CdotCard = ({ title, description, link, level, date }) => {
         <div className="font-semibold text-blue-600">{title}</div>  
       </div>
       <p className="text-sm text-gray-600">{description}</p>
+      <ContentRatingBlock
+        contentId={contentId}
+        username={username}
+        refreshKey={refreshKey}
+        onRated={onRated}
+      />
     </div>
 )};
 
-const VFSTRCard = ({ title, description, link, level, facultyName }) => {
+const VFSTRCard = ({
+  contentId,
+  title,
+  description,
+  link,
+  level,
+  facultyName,
+  username,
+  refreshKey,
+  onRated,
+}) => {
 
   const [videoUrl, setVideoUrl] = useState(null);
   const [vfstrData, setVfstrData] = useState(null);
@@ -440,5 +645,11 @@ const VFSTRCard = ({ title, description, link, level, facultyName }) => {
           onClose={() => setVideoUrl(null)}
         />
       )}
+      <ContentRatingBlock
+        contentId={contentId}
+        username={username}
+        refreshKey={refreshKey}
+        onRated={onRated}
+      />
     </div>
 )};

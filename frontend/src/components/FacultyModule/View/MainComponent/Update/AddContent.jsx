@@ -6,6 +6,7 @@ import ErrorPage from "../../../../OtherComponent/Error";
 import Footer from '../../../../OtherComponent/Footer'
 import { FaYoutube, FaLink  } from "react-icons/fa";
 import VideoPlayer from "../../../../OtherComponent/VideoPlayer";
+import YouTubeVideoIndex from "../../../../StudentModule/View/MainComponent/ExploreMaterial/Function/YouTubeVideoIndex";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
@@ -628,14 +629,20 @@ const AddContentForm = ({ open, onClose, subtopicId, contentType, subjectCode , 
 
 const EcontentCard = ({ title, link, description }) => {
   const [videoUrl, setVideoUrl] = useState(null);
+  const [videoStart, setVideoStart] = useState(0);
 
   const isYoutube =link.includes("youtube.com") || link.includes("youtu.be");
+
+  const openYoutube = (startSec = 0) => {
+    setVideoUrl(link);
+    setVideoStart(Number.isFinite(startSec) ? startSec : 0);
+  };
 
   const handleClick = (e) => {
     e.preventDefault();
 
     if (isYoutube) {
-      setVideoUrl(link);
+      openYoutube(0);
     } 
     else {
       window.open(link, "_blank", "noopener,noreferrer");
@@ -653,13 +660,23 @@ const EcontentCard = ({ title, link, description }) => {
           <span className="text-blue-600 font-semibold">{title}</span>
          </div>
         <p className="text-sm text-gray-600">{description}</p>
+        {isYoutube ? (
+          <YouTubeVideoIndex
+            description={description}
+            onSeek={(sec) => openYoutube(sec)}
+          />
+        ) : null}
       </div>
 
       {/* 🎬 Custom Video Player */}
       {videoUrl && (
         <VideoPlayer
           url={videoUrl}
-          onClose={() => setVideoUrl(null)}
+          startSeconds={videoStart}
+          onClose={() => {
+            setVideoUrl(null);
+            setVideoStart(0);
+          }}
         />
       )}
     </div>

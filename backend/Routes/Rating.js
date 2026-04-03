@@ -31,9 +31,17 @@ router.get('/rating/:item', (req, res) => {
 
 // POST /api/rating - Insert rating into the table
 router.post("/rating", async (req, res) => {
-    const { itemId,username, rating } = req.body;
-    // Input validation
-    if (!itemId || !username || !rating || rating < 1 || rating > 5) {
+    const { itemId, username, rating } = req.body;
+    const r = parseInt(String(rating), 10);
+    if (
+        itemId === undefined ||
+        itemId === null ||
+        itemId === "" ||
+        !username ||
+        !Number.isFinite(r) ||
+        r < 1 ||
+        r > 5
+    ) {
         return res.status(400).json({ message: 'Invalid input' });
     }
 
@@ -57,7 +65,7 @@ router.post("/rating", async (req, res) => {
         // Insert the new rating
         const insertQuery = 'INSERT INTO rating (item_id, user_id, rating) VALUES (?, ?, ?)';
         await new Promise((resolve, reject) => {
-            db.query(insertQuery, [itemId, username, rating], (error, results) => {
+            db.query(insertQuery, [itemId, username, r], (error, results) => {
                 if (error) {
                     return reject(error);
                 }
@@ -104,14 +112,17 @@ router.get('/fetch-rating/:item/:username', (req, res) => {
 // API endpoint to update an existing rating
 router.put('/rating/:itemId/:username', (req, res) => {
     const { itemId, username } = req.params;
-    const { rating } = req.body;
+    const r = parseInt(String(req.body?.rating), 10);
+    if (!Number.isFinite(r) || r < 1 || r > 5) {
+        return res.status(400).json({ message: 'Invalid rating' });
+    }
     const query = `
       UPDATE rating
       SET rating = ?
       WHERE item_id = ? AND user_id = ?;
     `;
   
-    db.query(query, [rating, itemId, username], (err, results) => {
+    db.query(query, [r, itemId, username], (err, results) => {
       if (err) {
         console.error('Error updating rating:', err);
         return res.status(500).json({ error: 'Internal server error' });
@@ -121,7 +132,7 @@ router.put('/rating/:itemId/:username', (req, res) => {
         return res.status(404).json({ error: 'Rating not found' });
       }
   
-      res.send({ message: `Rating for item ${itemId} updated to ${rating} stars!` });
+      res.send({ message: `Rating for item ${itemId} updated to ${r} stars!` });
     });
   });
   

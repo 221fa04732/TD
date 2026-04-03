@@ -1,23 +1,12 @@
-export default function VideoPlayer({ url, onClose }) {
+import { buildYouTubeEmbedUrl } from "../StudentModule/View/MainComponent/ExploreMaterial/Function/youtubeEmbedUtils";
+
+export default function VideoPlayer({ url, onClose, startSeconds = 0 }) {
 
     const getVideoType = (url) => {
         if (url.includes("youtube.com") || url.includes("youtu.be")) {
             return "youtube";
         }
         return "mp4";
-    };
-
-    const getYouTubeEmbedUrl = (url) => {
-        let videoId = "";
-
-        if (url.includes("youtu.be")) {
-            videoId = url.split("youtu.be/")[1].split("?")[0];
-        } else if (url.includes("youtube.com")) {
-            const params = new URLSearchParams(url.split("?")[1]);
-            videoId = params.get("v");
-        }
-
-        return `https://www.youtube.com/embed/${videoId}`;
     };
 
   const type = getVideoType(url);
@@ -49,9 +38,11 @@ export default function VideoPlayer({ url, onClose }) {
         {/* YOUTUBE PLAYER */}
         {type === "youtube" && (
           <iframe
-            src={getYouTubeEmbedUrl(url)}
+            key={`${url}-${startSeconds}`}
+            title="YouTube video player"
+            src={buildYouTubeEmbedUrl(url, startSeconds)}
             className="w-full h-full"
-            allow="autoplay; encrypted-media"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
         )}

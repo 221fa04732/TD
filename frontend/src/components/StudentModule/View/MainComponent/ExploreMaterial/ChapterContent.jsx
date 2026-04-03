@@ -8,6 +8,8 @@ import RatingTooltip from "./Function/RatingTooltip";
 import LiveVideoContent from "./LiveVideoContent";
 import MainBot from "../../../../DeepSeek/MainBot";
 import AttempTest from "../../../../Assessment/GiveAssessment/AttempTest";
+import YouTubeVideoIndex from "./Function/YouTubeVideoIndex";
+import { buildYouTubeEmbedUrl } from "./Function/youtubeEmbedUtils";
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
@@ -59,11 +61,8 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
     return link && (link.includes("youtube.com") || link.includes("youtu.be"));
   };
 
-  const handleYouTubeClick = (link) => {
-    const embedUrl = link.includes("youtube.com")
-      ? link.replace("watch?v=", "embed/")
-      : link.replace("youtu.be/", "www.youtube.com/embed/");
-    setVideoUrl(embedUrl);
+  const handleYouTubeClick = (link, startSeconds = 0) => {
+    setVideoUrl(buildYouTubeEmbedUrl(link, startSeconds));
   };
 
   const closeModal = () => {
@@ -138,7 +137,10 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
                 src="/image/youtube_logo.png"
                 alt="YouTube"
                 className="youtube-logo"
-                onClick={() => handleYouTubeClick(item.link)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleYouTubeClick(item.link, 0);
+                }}
                 style={{ cursor: "pointer" }}
               />
             </span>
@@ -165,21 +167,27 @@ const ChapterContent = ({ subTopicData, username, id, topicId, subject,subTopicN
         <p className="card-text" style={{ fontSize: '14px' }}>
           {colortext(item.description || "No Description Available")}
         </p>
-
-          {/* rating graph component */}
-        <p>
-          Rating:{" "}
-          <RatingTooltip
-            itemId={item.id}
-            username={username.username}
-            rating={item.rating || 0}
+        {isYouTubeLink(item.link) ? (
+          <YouTubeVideoIndex
+            description={item.description || ""}
+            onSeek={(sec) => handleYouTubeClick(item.link, sec)}
           />
-        </p>
-    
+        ) : null}
 
-          {/* give user rating component */}
-        <Rating item={item.id} username={username.username} />
-        
+          <div className="mt-3 rounded border bg-light px-2 py-2">
+            <div className="small text-muted text-uppercase fw-semibold mb-2" style={{ fontSize: "10px", letterSpacing: "0.05em" }}>
+              Community
+            </div>
+            <div style={{ maxWidth: "22rem" }}>
+              <RatingTooltip itemId={item.id} />
+            </div>
+            <div className="border-top pt-3 mt-3" style={{ maxWidth: "22rem" }}>
+              <div className="small text-muted text-uppercase fw-semibold mb-2" style={{ fontSize: "10px", letterSpacing: "0.05em" }}>
+                Your rating
+              </div>
+              <Rating item={item.id} username={username.username} />
+            </div>
+          </div>
       </div>
     </div>
   );

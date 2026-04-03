@@ -8,7 +8,7 @@ import Sidebar from './Sidebar'
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
-export default function ExploreMaterial(){
+export default function ExploreMaterial({ username }){
 
     const { id } = useParams() 
     const [subjectName, setSubjectName] = useState('')
@@ -56,7 +56,7 @@ export default function ExploreMaterial(){
 
     return (<div className='min-h-screen w-full'>
         <div className='w-full flex justify-center items-start'> 
-            <div className="fixed h-10 left-64 right-0 flex justify-between items-center bg-white/95 backdrop-blur-sm px-6 border-b border-gray-200 shadow-sm">
+            <div className="fixed z-50 h-10 left-64 right-0 flex justify-between items-center bg-white/95 backdrop-blur-sm px-6 border-b border-gray-200 shadow-sm">
                 <div className="flex items-center gap-2">
                     <div className="p-1 bg-gradient-to-br from-indigo-500 to-purple-600 rounded shadow-sm">
                         <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +90,7 @@ export default function ExploreMaterial(){
                     <Sidebar handleSubtopicSelect={handleSubtopicSelect} setTopicName={setTopicName}/>
                 </div>
                 <div className='w-full ml-64 mt-10'>
-                    <Content subtopicId={subtopicId} subjectName={subjectName} topicName={topicName}/>
+                    <Content subtopicId={subtopicId} subjectName={subjectName} topicName={topicName} username={username}/>
                 </div>
             </div>
         </div>
