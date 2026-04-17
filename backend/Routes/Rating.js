@@ -100,7 +100,7 @@ router.get('/fetch-rating/:item/:username', (req, res) => {
                 res.status(200).json({ rating: results[0].rating });
             } else {
                 // Return a 404 error if the rating is not found
-                res.status(404).json({ error: 'Rating not found' });
+                res.status(200).json({ error: 'Rating not found' });
             }
         });
     } catch (error) {
