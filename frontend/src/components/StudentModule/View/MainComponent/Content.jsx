@@ -46,7 +46,7 @@ function ContentRatingBlock({ contentId, username, refreshKey, onRated }) {
   );
 }
 
-export default function Content({ subtopicId, topicName, subjectName, username }){
+export default function Content({ subtopicId, topicName, subjectName, username, classroomId }){
 
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(false)
@@ -126,6 +126,7 @@ export default function Content({ subtopicId, topicName, subjectName, username }
           username={username}
           ratingRefresh={ratingRefresh}
           bumpRatingDisplay={bumpRatingDisplay}
+          classroomId={classroomId}
         />
         <DisplayNPTELandVFSTRandCdot
           nptelContent={nptelContent}
@@ -275,6 +276,7 @@ const DisplayEcontent = ({
   username,
   ratingRefresh,
   bumpRatingDisplay,
+  classroomId,
 }) => {
   return (<div>
     <div className="bg-gradient-to-r from-slate-50 to-slate-100  border border-slate-300 shadow-sm overflow-hidden">
@@ -311,7 +313,7 @@ const DisplayEcontent = ({
                     />
                 ))}
             </div>)}
-            {basicContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'basic'}/> : null }
+            {basicContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'basic'} classroomId={classroomId}/> : null }
           </div>
         </div>
         <div className="min-h-96 flex flex-col justify-start items-center">
@@ -340,7 +342,7 @@ const DisplayEcontent = ({
                     />
                 ))}
             </div>)}
-            { intermediateContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'intermediate'}/> : null }
+            { intermediateContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'intermediate'} classroomId={classroomId}/> : null}
           </div> 
         </div>
         <div className="min-h-96 flex flex-col justify-start items-center">
@@ -369,7 +371,7 @@ const DisplayEcontent = ({
                     />
                 ))}
             </div>)}
-            { advanceContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'advance'}/> : null }
+            { advanceContent.length ? <ChatbotDilogue subjectName={subjectName} topicName={topicName} level={'advance'} classroomId={classroomId}/> : null }
           </div>
         </div>
       </div>

@@ -90,7 +90,7 @@ export default function ExploreMaterial({ username }){
                     <Sidebar handleSubtopicSelect={handleSubtopicSelect} setTopicName={setTopicName}/>
                 </div>
                 <div className='w-full ml-64 mt-10'>
-                    <Content subtopicId={subtopicId} subjectName={subjectName} topicName={topicName} username={username}/>
+                    <Content subtopicId={subtopicId} subjectName={subjectName} topicName={topicName} username={username} classroomId={id}/>
                 </div>
             </div>
         </div>
