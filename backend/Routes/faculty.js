@@ -271,6 +271,39 @@ router.delete('/deleteSubtopic/:id', async(req, res)=>{
     }
 })
 
+router.get('/standardBook/:id', async(req, res)=>{
+    const { id } = req.params;
+    try{
+        const [result] = await db.query('SELECT * FROM standard_book WHERE classroom_id = ?', [id]);
+        if(result.length===0){
+            throw new Error("standard book not uploaded");
+        }
+        res.status(200).json({
+            result
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
+router.post('/standardBook/assign', async(req, res)=>{
+    const { book_id, classroomId, book_name } = req.body;
+    try{
+        await db.query('INSERT INTO standard_book (book_id, classroom_id, book_name) VALUES (?, ?, ?)', [book_id, classroomId, book_name]);
+        res.status(200).json({
+            message: "standard book assigned sucessfully"
+        })
+    }
+    catch(e){
+        res.status(500).json({
+            error : e.message
+        })
+    }
+})
+
 router.get("/content/:id", async (req, res) => {
     const { id } = req.params;
     try {

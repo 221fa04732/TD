@@ -6,6 +6,7 @@ import ErrorPage from '../../../../OtherComponent/Error'
 import { Link } from "react-router-dom"
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import UpdateTopic from "./UpdateTopic"
+import StandardBookUploadModal from "./StandardBookUploadModal"
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 
@@ -20,6 +21,7 @@ export default function UpdateChapter(){
     const [chapters, setChapters] = useState([])
     const [openChapterId, setOpenChapterId] = useState([])
     const [updateChapterId, setUpdateChapterId]= useState(null)
+    const [standardBookModalOpen, setStandardBookModalOpen] = useState(false)
     
     const fetchSubjectName = async()=>{
         setLoader(true)
@@ -126,7 +128,7 @@ export default function UpdateChapter(){
             top : 0,
             behavior : 'smooth'
         })
-        fetchSubjectName()
+        fetchSubjectName();
     }, [])
 
     useEffect(()=>{
@@ -160,8 +162,17 @@ export default function UpdateChapter(){
         </div>
         <div className="mx-auto w-11/12 mt-6">
             <div className="bg-white rounded-2xl  border border-slate-200 overflow-hidden">
-            <div className="w-full flex justify-center items-center bg-yellow-200/70 py-2">
+            <div className="relative w-full flex justify-center items-center bg-yellow-200/70 py-2">
                 <h2 className="text-xl font-bold text-blue-600">Manage Chapter</h2>
+                <button
+                    type="button"
+                    onClick={() => setStandardBookModalOpen(true)}
+                    className="absolute right-2 inline-flex items-center justify-center rounded-lg bg-blue-200 px-4 py-2 text-xs font-semibold text-red-700 transition-all duration-200 hover:bg-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 no-underline">
+                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    Add standard book
+                </button>
             </div>
             <div className="p-4">
                 <div className="bg-blue-50 rounded-xl py-2 px-6 border border-slate-200">
@@ -295,5 +306,10 @@ export default function UpdateChapter(){
         </DragDropContext>
         </div>
       </div>
+      <StandardBookUploadModal
+        open={standardBookModalOpen}
+        onClose={() => setStandardBookModalOpen(false)}
+        classroomId={id}
+      />
     </div>
 )}

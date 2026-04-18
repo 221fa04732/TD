@@ -48,7 +48,7 @@ function Faculty({ isLoggedIn }) {
     return <ErrorMessage message={error} />;
   }
 
-  return(<div className="w-full faculty-content">
+  return(<div className="w-full faculty-content mt-24">
     <Routes>
       <Route path="/" element={<Home username={userState?.username} />} />
       <Route path="/update" element={<UpdateCourse />} />
