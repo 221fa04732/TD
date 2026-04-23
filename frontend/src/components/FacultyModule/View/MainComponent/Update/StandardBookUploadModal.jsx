@@ -230,10 +230,10 @@ export default function StandardBookUploadModal({ open, onClose, classroomId }) 
           <button
             type="button"
             onClick={onClose}
-            className="absolute flex justify-center items-center bg-gray-200 right-3 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/80 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="absolute flex justify-center items-center bg-gray-200 right-3 top-1/2 h-8 w-8 -translate-y-1/2  rounded-lg text-slate-500 transition-colors hover:bg-white/80 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300"
             aria-label="Close"
           >
-            <span className="text-xl flex items-center justify-center font-bold text-red-500">×</span>
+            <span className="text-xl flex items-center justify-center font-bold text-red-500">X</span>
           </button>
         </div>
 
