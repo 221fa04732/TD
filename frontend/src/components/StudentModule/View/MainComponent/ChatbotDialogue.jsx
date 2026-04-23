@@ -14,7 +14,8 @@ import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
-const RAG_API = 'http://192.168.10.202:8000';
+// const RAG_API = 'http://192.168.10.202:8000';
+const RAG_API = 'http://127.0.0.1:8000';
 
 function ragImageUrl(imagePath) {
   if (!imagePath) return '';
